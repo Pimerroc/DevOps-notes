@@ -28,7 +28,7 @@ tags: [devops, skills]
 
 | Домен                   | Уровень | Доказательства                                                                                                                     | Следующий шаг                                      |
 | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Linux internals         | 2       | Диагностика 2/5; с тех пор: эксперименты с LVM, systemd-unit с MemoryMax (cgroup); namespaces: netns/mnt/uts/ipc/user (2026-11-09) | Этап 1: namespaces, cgroups, Type=notify, LVM-лаба |
+| Linux internals         | 2       | Диагностика 2/5; с тех пор: эксперименты с LVM, systemd-unit с MemoryMax (cgroup); namespaces: netns/mnt/uts/ipc/user (2026-11-09); cgroups v2: memory/cpu/OOM (2026-11-14), `io.max` (2026-11-19) | Этап 1: namespaces, cgroups, Type=notify, LVM-лаба |
 | Networking              | 2       | 4/5; TCP, NAT, DNS, TLS — верно; HTTP-статусы — пробел                                                                             | Практика: tcpdump, DNS, TLS                        |
 | Git                     | 2       | rebase — верно                                                                                                                     | Практика: rebase/merge, конфликты                  |
 | Containers              | 1       | 2/5; latest — верно; cache, PID 1, volumes — пробелы                                                                               | Docker layers, PID 1, volumes                      |

@@ -125,6 +125,11 @@ for canon in "$canon_dir"/*.md; do
   fi
   if [[ ! -s "${HOME}/.config/opencode/agents/$name.md" ]]; then
     warn "глобальный OpenCode-агент '$name' отсутствует — полный прогон agents/install.sh вне vault-сессии"
+  else
+    gfm_end="$(grep -nm2 '^---$' "${HOME}/.config/opencode/agents/$name.md" | tail -1 | cut -d: -f1)"
+    if ! diff -q <(tail -n "+$((gfm_end + 1))" "${HOME}/.config/opencode/agents/$name.md") "$canon" >/dev/null 2>&1; then
+      warn "глобальный OpenCode-агент '$name' расходится с каноном — полный прогон agents/install.sh вне vault-сессии"
+    fi
   fi
 done
 [[ -r "$VAULT_ROOT/.opencode/skills/livecoding/SKILL.md" ]] \

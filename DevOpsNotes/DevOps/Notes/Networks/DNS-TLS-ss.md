@@ -12,7 +12,6 @@ tags:
   - networks
   - lab
 ---
-
 # Лаба: DNS, TLS и сокеты — `dig`, `curl`, `openssl`, `ss`
 
 > [!info] Цель
