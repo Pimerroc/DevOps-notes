@@ -35,7 +35,8 @@ done
 MSG="docs(devops): daily summary — $(date +%F)"
 
 if (( DRY )); then
-  PREVIEW="$(git -C "$ROOT" status --porcelain -- "${ALLOWED[@]}" 2>/dev/null | sed -E 's/^.{3}//' || true)"
+  # core.quotePath=false: иначе git экранирует кириллицу в C-escape и allowlist-regex не совпадает.
+  PREVIEW="$(git -C "$ROOT" -c core.quotePath=false status --porcelain -- "${ALLOWED[@]}" 2>/dev/null | sed -E 's/^.{3}//' || true)"
   if [[ -z "$PREVIEW" ]]; then
     echo "итоги дня: нечего коммитить"
     exit 0
@@ -49,7 +50,7 @@ for p in "${ALLOWED[@]}"; do
   [[ -e "$ROOT/$p" ]] && git -C "$ROOT" add -A -- "$p"
 done
 
-STAGED="$(git -C "$ROOT" diff --cached --name-only || true)"
+STAGED="$(git -C "$ROOT" -c core.quotePath=false diff --cached --name-only || true)"
 
 if [[ -z "$STAGED" ]]; then
   echo "итоги дня: нечего коммитить"
