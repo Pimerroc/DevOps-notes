@@ -32,6 +32,7 @@ BOARD="$N/Board.md"
 ROADMAP="$N/Roadmap.md"
 QUEUE="$N/Review Queue.md"
 LOG="$N/Learning Log.md"
+MEMORY_INDEX="$ROOT/AgentStuff/DevOps/memory/INDEX.md"
 
 for f in "$BOARD" "$ROADMAP" "$QUEUE" "$LOG"; do
   if [[ ! -r "$f" ]]; then
@@ -167,6 +168,13 @@ h2 "Git"
 printf 'Изменённых путей: %s\n' "$GIT_COUNT"
 if [[ -n "$GIT_DIRTY" ]]; then
   printf '```\n%s\n```\n' "$GIT_DIRTY"
+fi
+
+h2 "Memory wiki — устойчивые факты"
+if [[ -r "$MEMORY_INDEX" ]]; then
+  cat "$MEMORY_INDEX"
+else
+  echo "_INDEX.md не найден_"
 fi
 
 printf '\n---\n_Брифинг собран %s из файлов vault; модель не должна придумывать состояние, которого здесь нет._\n' "$TODAY"
