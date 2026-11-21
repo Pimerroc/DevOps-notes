@@ -18,7 +18,7 @@
 ## Практика
 
 - [[DevOpsNotes/Practice Theory/DevOps/README|Practice Theory]] — заметки-лабы
-- `DevOpsNotes/Practice/` — код-артефакты: Go (`Practice/Go_lang/`), livecoding, grafana-стенд, ansible_quickstart
+- `DevOpsNotes/Practice/` — код-артефакты: Go (`Practice/Go_lang/`), livecoding, grafana-стенд, ansible_quickstart, nginx-стенд (`Practice/nginx/`)
 - [[AgentStuff/DevOps/drills/pipelines|drills]] — практические задачи
 
 ## Инструменты
@@ -26,6 +26,7 @@
 - `/live` — livecoding в kitty + nvim: логгер, live-метрики и разбор после сессии без вмешательства.
 - `.opencode/skills/livecoding/SKILL.md` — контракт скилла.
 - [[AgentStuff/DevOps/harness/README|harness]] — ритуалы утро/вечер: systemd user timers → `opencode run` в одной сессии, брифинг из файлов vault.
+- [[DevOps/Notes/Tools/Jira|Jira: карта интерфейса]] — space / work type / request type / queue / SLA и фактическое состояние сайта.
 
 ## Текущий фокус
 

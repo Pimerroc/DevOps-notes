@@ -122,20 +122,27 @@ tags: [devops, jira, jsm]
 - Очереди: `My open` (assignee = currentUser, status != Closed), `Changes`, `Incidents`.
 - SLA: P1 30 мин / 4 ч, P2 2 ч / 1 день. Если SLA недоступен на Free — `Due date`.
 
-### Тикеты `HELL` — фактическое состояние 2026-11-20
+### Тикеты `HELL` — фактическое состояние 2026-11-20 (перезагрузка nginx-трека)
 
 > [!note] Добавлено агентом
-> Список снят через `searchJiraIssuesUsingJql(project = HELL)`; статусы и `Change type` проверены по каждому тикету.
+> Список снят через `searchJiraIssuesUsingJql(project = HELL)`; статусы и `Change type` проверены по каждому тикету. `HELL-2` закрыт агентом, но стенд строил агент, а не пользователь, — это не доказательство освоения. Новый план пользователя — `HELL-6`…`HELL-10`, все в `Triage`, `Change type = Standard`, с пометкой «ПЛАН РАБОТЫ, НЕ ВЫПОЛНЕННАЯ РАБОТА».
 
 | Ключ | Тип | Статус | Что внутри |
 |---|---|---|---|
 | `HELL-1` | Email request | Waiting for support | тестовый тикет «s», не ITSM-контур |
-| `HELL-2` | Request a change | **Completed** | nginx-стенд static + reverse proxy + TLS; `Change type = Standard`; риск Low, откат `docker compose down`, проверки 200/200 + `openssl verify` |
-| `HELL-3` | Report an incident | **Closed** | 502/504 на `/api/`: connect-таймаут → 504 за 2.003 s, RST → 502 за 0.001 s, root cause и восстановление |
-| `HELL-4` | Request a change | Triage | 504 через `proxy_read_timeout`: медленный upstream, задержка больше таймаута, поймать 504 в `curl` и `docker logs` |
-| `HELL-5` | Request a change | Triage | Поведение под нагрузкой и keepalive к upstream: RPS/конкурентность, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после `keepalive` |
+| `HELL-2` | Request a change | Completed | nginx-стенд static + reverse proxy + TLS, построен агентом; закрыт агентом — не считать зачётом |
+| `HELL-3` | Report an incident | Closed | 502/504 на `/api/`: разбор агента, не практика пользователя |
+| `HELL-4` | Request a change | Triage | дубль плана, созданный агентом; заменён `HELL-9`, удалить через UI |
+| `HELL-5` | Request a change | Triage | дубль плана, созданный агентом; заменён `HELL-10`, удалить через UI |
+| `HELL-6` | Request a change | Triage | ПЛАН: поднять reverse proxy руками с нуля; DoD — два URL 200, конфиг написан пользователем |
+| `HELL-7` | Request a change | Triage | ПЛАН: self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
+| `HELL-8` | Request a change | Triage | ПЛАН: 502 (RST) и 504 (молчаливый upstream), логи `error.log`; DoD — оба кода с таймингами |
+| `HELL-9` | Request a change | Triage | ПЛАН: 504 через `proxy_read_timeout` на медленном upstream; DoD — 504 в `curl` и логе |
+| `HELL-10` | Request a change | Triage | ПЛАН: нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после keepalive; DoD — сравнение до/после |
 
-У `HELL-2`, `HELL-4`, `HELL-5` поле `Change type = Standard` (option id `10103`); в описаниях — Risk / Rollback / Verification.
+У `HELL-2`, `HELL-4`…`HELL-10` поле `Change type = Standard` (option id `10103`).
+
+**Удаление тикетов через MCP недоступно.** В каталоге 26 инструментов Atlassian MCP и в полном реестре операций нет `delete` / `trash` / `archive` для Jira work item; удаление `HELL-1`…`HELL-5` — только через UI проекта. Агент удаление не имитировал: дубли `HELL-4`/`HELL-5` остаются в `Triage` до ручной чистки.
 
 ### Первые четыре тикета (systemd)
 
@@ -162,5 +169,5 @@ tags: [devops, jira, jsm]
 > - Дата: 2026-11-20
 > - Окружение: Jira Cloud, site `pimerroc.atlassian.net`, JSM Free; MCP Atlassian v2
 > - Источники: support.atlassian.com (work types, request types, queues, SLA, automation, migration); MCP `listJiraProjects`, `listJiraProjectIssueTypesMetadata`, `listJiraStatuses`, `getJsmRequestCreationOptions`, `getJsmRequest`, `listJiraIssueTransitions`, `getJsmRequestTypeFields`
-> - Проверенные команды: MCP-вызовы вернули пространства `HELL`/`KAN`/`SAM1`, 7 request types и 19 статусов; `getJsmRequest` — approval `pending`, `approvers: []`; `decideJsmRequestApproval` — HTTP 403; `transitionJsmRequest` — HTTP 500; `transitionJiraIssue` (9042, 9028) перевёл HELL-2 в Completed; созданы HELL-4/HELL-5 с `Change type = Standard`; миграционный путь сверен с официальной статьёй (print-версия docs)
-> - Не проверено: точные названия пунктов меню в живом UI; доступность SLA на Free-плане; удаление request types и сама миграция не выполнялись; лабы по HELL-4/HELL-5 ещё не проведены
+> - Проверенные команды: MCP-вызовы вернули пространства `HELL`/`KAN`/`SAM1`, 7 request types и 19 статусов; `getJsmRequest` — approval `pending`, `approvers: []`; `decideJsmRequestApproval` — HTTP 403; `transitionJsmRequest` — HTTP 500; `transitionJiraIssue` (9042, 9028) перевёл HELL-2 в Completed; созданы HELL-6…HELL-10 с `Change type = Standard` и статусом `Triage`; перечислены все 26 инструментов MCP и проверен реестр операций — delete/trash/archive work item отсутствуют; миграционный путь сверен с официальной статьёй (print-версия docs)
+> - Не проверено: точные названия пунктов меню в живом UI; доступность SLA на Free-плане; удаление request types и сама миграция не выполнялись; планы HELL-6…HELL-10 пользователем ещё не выполнены

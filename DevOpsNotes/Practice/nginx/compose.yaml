@@ -5,4 +5,4 @@ services:
       - 8080:80
     volumes:
       - ./src:/usr/share/nginx/html
-      - ./nginx:/usr/local/nginx/
+      - ./nginx:/etc/nginx/conf.d/

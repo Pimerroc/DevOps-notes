@@ -1,1 +1,31 @@
-<h1> Hello world, from nginx </h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<script>
+// wibe coded script
+ async function loadMessage() {
+    try {
+      const response = await fetch("/api/tanks");
+
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      document.querySelector("#message").textContent = data.message;
+    } catch (error) {
+      console.error("Could not load message:", error);
+    }
+  }
+
+  loadMessage();
+</script>
+
+<p id="message">Loading…</p>
+</body>
+</html>

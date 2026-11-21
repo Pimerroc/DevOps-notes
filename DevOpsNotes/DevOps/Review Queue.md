@@ -22,6 +22,7 @@ tags: [devops, review]
 | [[DevOps/Diagnostics/2026-11-06]] | Security: least privilege, secrets at rest | 2026-11-23 | 1 | pending |
 | [[Networks/Таненбаум/Глава 7\|Глава 7]] | Прикладной уровень: DNS, HTTP, email, CDN | 2026-12-08 | 2 | pending |
 | HTTP-статусы | 504 vs 502 vs 503 vs 301/308 — пробел диагностики | 2026-11-23 | 2 | pending |
+| [[DevOps/Notes/Networks/nginx-reverse-proxy\|nginx 502/504]] | 502 = RST (мгновенно), 504 = SYN без ответа за `proxy_connect_timeout`; замерено 2.003 s и 0.001 s; логи образа — симлинки на stdout/stderr | 2026-11-23 | 2 | pending |
 | [[AgentStuff/DevOps/harness/README\|harness]] | systemd timers → opencode run: одна сессия, `--auto`, Persistent | 2026-11-23 | 3 | pending |
 | [[DevOps/Notes/Linux/Network namespace]] | Network namespace: `unshare --net`, veth, перенос интерфейса, cleanup (Д2) | 2026-11-23 | 3 | pending |
 | — | Go: Tour of Go — Basics; functions/multiple-results/named-results сделаны, flow control (`flow.go`) pending | 2026-11-23 | 1 | pending |

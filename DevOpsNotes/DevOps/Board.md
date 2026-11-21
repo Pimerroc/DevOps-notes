@@ -21,28 +21,26 @@ tags: [devops, kanban]
 - Учёба-день → тип SHORT, делаем только MIN.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-19 (FULL, Cgroups снят с заморозки)
+## Сегодня — 2026-11-21 (Сб, закрытие нити nginx)
 
-- [x] **MIN:** `io.max` — `cgio-b` без лимита: 0.0767 s (342 MB/s) против `cgio2` с `IOWriteIOPSMax=/dev/sda 50`: 7.88 s (3.3 MB/s); `io.max` → `8:0 rbps=max wbps=max riops=max wiops=50`, `io.stat` → `wios=5 wbytes=327680`; `dsync` при том же лимите — 43.18 s. Доказательства — «Практика» в [[DevOps/Notes/Linux/Cgroups|Cgroups]].
-- [x] **MAX:** `Cgroups.md` → `verified: true`: «Ошибки» и «Как работает» закрыты поправками в «Разборе»; ответы на 5 вопросов проверены (1 неверно, 4 частично), `[!check]` заполнен, `review_at: 2026-12-10`, `status: growing`.
-- [ ] **Лёгкий слот:** — (Review Queue: ближайшие карточки 2026-11-23).
+- [ ] **MIN:** 504 по `proxy_read_timeout`: upstream с задержкой ответа > таймаута (`proxy_read_timeout 2s`, upstream sleep 5 s), замер `time_total`, строка `upstream timed out (110) while reading response header` в `error.log` — дополнить runbook.
+- [ ] **MAX:** фактчек runbook [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx: 502 и 504]] — `devops-verifier` по таймингам, строкам логов и поведению логов образа; обновить `[!check]`, ссылку — в `KAN-8` → Done.
+- [ ] **Лёгкий слот (10 мин):** `KAN-5` — `HELL`: request types, очереди `My open`/`Changes`/`Incidents`, change-тикет до `Approve` (перенос с 2026-11-20: approval-гейт не закрыт).
 - Go-слот и этап 1 (Д5–Д8) — в заморозке до 2026-11-23.
 
-> [!note] Контекст дня — 2026-11-19
-> - Поток А закрыт 2026-11-18. Cgroups снят с заморозки по решению пользователя: единственный артефакт с долгом — пустые «Ошибки», «Проверка себя», `[!check]`, `review_at` и непроверенный `io.max`.
-> - Остальная заморозка без изменений: Diagnostics, Д5–Д8, SadServers, drill #1, Go.
-> - Утренний черновик про трек «Сеть в эксплуатации» отложен: карточка снова на 2026-11-25.
+> [!note] Контекст — 2026-11-21
+> - Эпик `KAN-4` due 2026-11-22: осталось `KAN-8` (ссылка на runbook) и `KAN-5` (request types, очереди, change-цикл).
+> - `[!check]` runbook: не проверены поведение под нагрузкой/keepalive и 504 по read-timeout — второе закрываем сегодня.
+> - Заморозку не трогаем: Diagnostics, Д5–Д8, SadServers, drill #1, Go; вскрытие — 2026-11-23.
 
-> [!note] План дня — факт 2026-11-19
-> - 10 мин — повтор: P4 без заметок — `s_client -showcerts` → `verify -show_chain` на другом хосте (`devops`) — сделано
-> - 20 мин — чтение: статья Meta «IO Controller» (cgroup2): `io.max`, `io.stat`, `io.latency`, work-conserving; плюс раздел «With systemd» в Arch Wiki про `systemd-run` и `MemoryMax` — прочитано пользователем 2026-11-19
-> - 60 мин — лаба `cgio`: лимит на `/dev/sda`, `io.max`/`io.stat` во время прогона, сравнение с прогоном без лимита (пользователь, сверка `devops`)
-> - 20 мин — «Ошибки и подводные камни»: 5–7 пунктов из своих лаб, своими словами (пользователь)
-> - 15 мин — «Проверка себя»: 5 открытых вопросов только по пройденному (`devops-tutor`)
-> - 15 мин — `[!check]`, frontmatter, финализация (`devops`; фактчек `devops-verifier`)
-> - 10 мин — Board, Review Queue, Skills Matrix (`devops`)
-> Live-слот не ставим: поток Д в заморозке. Итого ~2 ч 30 мин.
-> Статус: факт — MIN и MAX закрыты; `Cgroups.md` финализирован 2026-11-19 (`verified: true`, `review_at: 2026-12-10`).
+> [!note] План дня — факт 2026-11-21
+> - 07:10–07:30 — чтение: ngx_http_proxy_module — `proxy_read_timeout`, `proxy_next_upstream`, `error_page` (20 мин, `devops-tutor`)
+> - 07:30–08:50 — практика: 504 по read-timeout — upstream sleep 5 s, `proxy_read_timeout 2s`, `time_total`, строка `error.log` (80 мин, `devops`)
+> - 08:50–09:50 — фактчек runbook, `[!check]`, ссылка в `KAN-8` → Done (60 мин, `devops-verifier`)
+> - 09:50–10:00 — лёгкий слот: `KAN-5`/`HELL` — request types, очереди (10 мин, `devops`)
+> - 21:00 — закрытие: отчёт
+> Live-слот не ставим: Go в заморозке до 2026-11-23. Итого 2 ч 50 мин.
+> Статус: факт — MIN, MAX и лёгкий слот не выполнены; в vault за день изменений нет (единственное — этот Board утром).
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -101,6 +99,8 @@ tags: [devops, kanban]
 | 2026-11-17 | SHORT | ☐   | `Cgroups.md` — заполнен раздел «Как работает» (юниты service/scope/slice, контроллеры cgroups v1/v2, `/proc/self/cgroup`, `systemd-cgtop`), исправлен frontmatter (`topic: linux-cgroups`, `created: 2026-11-14`, `tags`) | `Cgroups.md` — 6 lint warnings (пустой `review_at`, `[!check]`) |
 | 2026-11-18 | FULL | ☑   | Квиз 7–8 закрыт на уровне книги (T1–T6 без полного повтора; глубинные темы — в отдельный трек «статья → вопросы»); P4 пересдан: `x509 -text` по цепочке, `verify -show_chain` (anchor — `depth=2`), `pathlen:0`, hostname mismatch `error 62`; лаба DNS/TLS и квиз `verified: true`, поток А Roadmap закрыт | `devops-verifier` не прогнан (квота провайдера) — фактчек сделан локально `devops`; формулировка «cert3.pem — anchor» в лабе исправлена |
 | 2026-11-19 | FULL | ☑   | `io.max`: `cgio-b` без лимита — 0.0767 s (342 MB/s) против `cgio2` с `IOWriteIOPSMax=/dev/sda 50` — 7.88 s (3.3 MB/s); `io.max` → `8:0 … wiops=50`, `io.stat` → `wios=5 wbytes=327680`; `dsync` при том же лимите — 43.18 s; `Cgroups.md`: «Ошибки и подводные камни», «Разбор» (10 поправок), «Источники», 5 вопросов «Проверка себя»; лаба DNS/TLS перенесена в vault (`Notes/Networks/DNS-TLS-ss.md`), ссылки в квизе и Review Queue обновлены | MAX не закрыт: нет ответов на «Проверка себя», пустые `[!check]`, `review_at`, `status: seed`/`verified: false` |
+| 2026-11-20 | FULL | ☑   | nginx-стенд `Practice/nginx/` (static + reverse proxy, `/healthz`, 200 на `/` и `/api/`), TLS self-signed с SAN (verify OK, TLSv1.3/HTTP2, hostname mismatch 62, HSTS), 502/504 измерены (0.001 s RST против 2.003 s connect-timeout), runbook [[DevOps/Notes/Networks/nginx-reverse-proxy\|nginx: 502 и 504]]; Jira: эпик `KAN-4`, `KAN-6`/`KAN-7` → Done, `KAN-8` → In Progress | `HELL`: change-тикет не создаётся — `Change type` required без опций; 504 по `proxy_read_timeout` не воспроизведён; `KAN-5` не закрыт |
+| 2026-11-21 | — | ☐ | Учебной работы в vault нет: файлов, изменённых за день, нет (кроме Board утром), коммитов за 2026-11-21 нет; стенд `Practice/nginx/` не запущен, runbook без секции 504 по read-timeout, `KAN-8` и `KAN-5` не закрыты | День без MIN: 504 по `proxy_read_timeout` не воспроизведён, фактчек runbook не прогнан, `HELL`/`KAN-5` — без движения |
 
 ## Связи
 
