@@ -6,7 +6,7 @@ difficulty: 3
 created: 2026-11-20
 review_at: 2026-12-04
 verified: true
-last_verified: 2026-11-20
+last_verified: 2026-11-22
 tags: [devops, nginx, reverse-proxy, runbook]
 ---
 
@@ -22,23 +22,14 @@ tags: [devops, nginx, reverse-proxy, runbook]
 - [ngx_http_core_module: error_page](https://nginx.org/en/docs/http/ngx_http_core_module.html#error_page) — подмена тела ответа при 502/504
 - [ngx_http_log_module: log_format](https://nginx.org/en/docs/http/ngx_http_log_module.html#log_format) — `$request_time`, `$upstream_response_time`
 - [Официальный образ nginx в Docker](https://hub.docker.com/_/nginx) — логи контейнера идут в stdout/stderr
-- Стенд: `DevOpsNotes/Practice/nginx/` (nginx 1.31.7, `nginx:alpine`, Docker 29.10.0, compose 5.8.0)
+- Стенд: цифры сняты 2026-11-20 на агентском стенде `DevOpsNotes/Practice/nginx/` (nginx 1.31.7, `nginx:alpine`, Docker 29.10.0, compose 5.8.0); тот стенд удалён, текущий `Practice/nginx/` — своя пересборка под `HELL-6`
 
 ## Воспроизведение
 
-```bash
-cd DevOpsNotes/Practice/nginx
-docker compose up -d
-curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/     # 200
+> [!note] Добавлено агентом
+> Артефакты опыта (compose, `conf/snippets`, `certs/`) удалены вместе со старым стендом. Ниже — схема опыта и снятые значения; воспроизведение на своём стенде — задача `HELL-8`.
 
-# 504 — upstream не отвечает на SYN
-docker stop -t 1 nginx-lab-api
-curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:8080/api/
-
-# 502 — upstream поднялся, но порт ещё не слушает
-docker start nginx-lab-api
-curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:8080/api/
-```
+Схема: reverse proxy на `:8080`, `location /api/` → upstream-контейнер, `proxy_connect_timeout 2s`. Upstream гасится и поднимается (`docker stop` / `docker start`), после каждого шага — `curl -w '%{http_code} %{time_total}'`.
 
 Фактический вывод 2026-11-20 (nginx 1.31.7, `proxy_connect_timeout 2s`):
 
@@ -51,7 +42,7 @@ curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:8080/ap
 ## Разбор
 
 > [!note] Добавлено агентом
-> Строки из `docker logs nginx-lab-web`, снятые на этом стенде:
+> Строки из `docker logs` web-контейнера (`nginx:alpine` 1.31.7):
 
 ```text
 [error] upstream timed out (110: Operation timed out) while connecting to upstream,
@@ -83,17 +74,7 @@ curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:8080/ap
 /var/log/nginx/error.log  -> /dev/stderr
 ```
 
-`docker exec nginx-lab-web tail /var/log/nginx/error.log` **зависает** (tail ждёт данных от `/dev/stdout`). Логи читаются через `docker logs nginx-lab-web`, а файл в контейнере — только если в конфиге переопределён `access_log`/`error_log` на реальный путь.
-
-### TLS на этом же стенде
-
-```bash
-openssl verify -CAfile certs/lab.crt certs/lab.crt                    # OK
-curl -sS -o /dev/null -w '%{http_code}\n' --cacert certs/lab.crt https://localhost:8443/   # 200
-echo | openssl s_client -connect localhost:8443 -verify_hostname wrong.local                 # 62 (hostname mismatch)
-```
-
-`Verify return code: 18 (self-signed certificate)` — нормальный результат для self-signed без `-CAfile`/`--cacert`. `server_tokens off` убирает версию, но заголовок `server: nginx` остаётся.
+`docker exec <web> tail /var/log/nginx/error.log` **зависает** (tail ждёт данных от `/dev/stdout`). Логи читаются через `docker logs <web>`, а файл в контейнере — только если в конфиге переопределён `access_log`/`error_log` на реальный путь.
 
 ## Вопросы
 
@@ -107,11 +88,11 @@ echo | openssl s_client -connect localhost:8443 -verify_hostname wrong.local    
 ## Связи
 
 - [[DevOps/Board|Board]] · [[DevOps/Notes/Tools/Jira|Jira]]
-- Стенд: `DevOpsNotes/Practice/nginx/`
+- Стенд: `DevOpsNotes/Practice/nginx/` — своя пересборка (`HELL-6`); цифры ниже — со старого, уже удалённого агентского стенда
 
 > [!check] Проверено
-> - Дата: 2026-11-20
-> - Окружение: Docker 29.10.0, Docker Compose 5.8.0, `nginx:alpine` = nginx/1.31.7, OpenSSL 4.1.0, хост Linux
+> - Дата: 2026-11-22 (сверка), измерения — 2026-11-20
+> - Окружение: Docker 29.10.0, Docker Compose 5.8.0, `nginx:alpine` = nginx/1.31.7, хост Linux
 > - Источники: nginx.org (proxy_connect_timeout, proxy_read_timeout, proxy_pass, error_page, log_format), docs Docker Hub для образа nginx
-> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl` (200/200), `openssl req`/`x509`/`verify`/`s_client`, `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`
-> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (в лабе воспроизведён только connect-таймаут). Внешний фактчек `devops-verifier` не прогонялся — сессия отменена, проверка локальная (запуски + nginx.org).
+> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl` (200/200), `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`
+> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (воспроизведён только connect-таймаут). Артефакты стенда удалены — команды воспроизведения на текущем `Practice/nginx/` не выполнялись; внешний фактчек `devops-verifier` не прогонялся.

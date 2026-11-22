@@ -5,7 +5,7 @@
 ## Домены
 
 - `Linux/` — ядро, systemd, cgroups, namespaces, FS, процессы.
-- `Networking/` — TCP/IP, DNS, HTTP/TLS, routing, NAT, tcpdump.
+- `Networks/` — TCP/IP, DNS, HTTP/TLS, routing, NAT, tcpdump.
 - `Containers/` — namespaces, cgroups, overlayfs, runc/containerd, Docker.
 - `Kubernetes/` — control plane, objects, networking, storage, Helm, troubleshooting.
 - `IaC/` — Terraform/OpenTofu, Ansible, state, modules, idempotency.
