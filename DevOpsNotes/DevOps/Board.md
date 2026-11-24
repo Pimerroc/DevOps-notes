@@ -21,33 +21,36 @@ tags: [devops, kanban]
 - Учёба-день → тип SHORT, делаем только MIN.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-22 (Вс, consolidation)
+## Сегодня — 2026-11-23 (Пн, nginx-стенд: запуск и read-timeout)
 
-- [ ] **MIN:** повторение — active recall по карточке [[DevOps/Notes/Linux/Cgroups|Cgroups]] «Наследование лимитов» (просрочена с 2026-11-20): 5 вопросов без заметок, ответы в чат, сверка по «Разбору».
-- [ ] **MAX:** Weekly Review (шаблон `Weekly Review`) + фактчек runbook [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx 502/504]] — `devops-verifier`, обновить `[!check]`, карточку в [[DevOps/Review Queue|Review Queue]] → done.
-- [ ] **Лёгкий слот:** — (повторение вынесено в MIN).
-- Go-слот и этап 1 (Д5–Д8) — в заморозке до 2026-11-23 (вскрытие завтра).
-- **Перенесено с 2026-11-21:** 504 по `proxy_read_timeout` (`HELL-9`) и nginx-план в Jira (`HELL-6`…`HELL-8`, `HELL-10`) — на 2026-11-23+, сегодня не берём (consolidation, без новых лаб).
+- [ ] **MIN:** запустить свой стенд `Practice/nginx/`: заполнить `nginx/nginx.conf` (static + `proxy_pass` на бэк), поднять бэк из `app/`, `nginx -t` OK, `curl -I localhost:8080/` → 200 — `HELL-6`.
+- [ ] **MAX:** продолжить на том же стенде — 504 по `proxy_read_timeout`: upstream sleep 5 s, `proxy_read_timeout 2s`, `time_total` ≈ 2 s, строка `upstream timed out (110) while reading response header`; дописать раздел в runbook — `HELL-9`.
+- [ ] **Go-слот:** — (Go в «Заморозке»; секция не вскрыта).
+- [x] **Лёгкий слот (15 мин):** повторение — карточка [[DevOps/Notes/Linux/Cgroups|Cgroups]] «Наследование лимитов» (просрочена с 2026-11-20, перенос с 2026-11-22): 3 вопроса без заметок, сверка по «Разбору».
+- **Перенесено с 2026-11-22:** Weekly Review — на 2026-11-24; повтор cgroups — в лёгкий слот.
 
-> [!note] Контекст — 2026-11-22
-> - Воскресенье — consolidation: повторение, фактчек, Weekly Review, без новой теории (Roadmap).
-> - Хвост недели: runbook есть, но описывает удалённый агентский стенд; 504 по read-timeout не воспроизведён.
-> - nginx-план в Jira: `HELL-6` (Implementing), `HELL-7`…`HELL-10` (Triage). `HELL-2`…`HELL-5`, `KAN-4`…`KAN-8` удалены 2026-11-22.
-> - Заморозка вскрывается завтра, 2026-11-23; её темы сегодня не берём.
+> [!note] Контекст — 2026-11-23
+> - Понедельник, этап 1 Roadmap; Д5–Д8 — в «Заморозке», секцию не вскрываю: её темы в план не беру, вскрытие — отдельным решением.
+> - Хвост нити nginx: стенд собран, но не запущен (`nginx.conf` пуст, бэк `app/` вне compose); runbook описывает старый удалённый стенд, 504 по read-timeout не воспроизведён.
+> - План в Jira: `HELL-6` (Implementing) → DoD сегодня, `HELL-7`…`HELL-10` в Triage.
 
 > [!note] План дня — черновик
-> - 07:10–07:30 — повтор: карточка cgroups «Наследование лимитов» — 5 вопросов без заметок, сверка по «Разбору» (20 мин, `devops-tutor`)
-> - 07:30–08:30 — практика: Weekly Review — итоги недели, пробелы, план на 2026-11-23 (60 мин, `devops`)
-> - 08:30–09:30 — проверка: фактчек runbook `nginx 502/504`, `[!check]`, карточку в Review Queue → done (60 мин, `devops-verifier`)
+> - 07:10–07:25 — чтение: nginx.org, `ngx_http_proxy_module` — `proxy_pass`, `proxy_connect_timeout`, `proxy_read_timeout`, `error_page` (15 мин, `devops-tutor`)
+> - 07:25–08:35 — практика: стенд `Practice/nginx/` — конфиг, бэк, `nginx -t`, `curl` 200 (70 мин, `devops`)
+> - 08:35–09:35 — практика: 504 по `proxy_read_timeout` + раздел в runbook (60 мин, `devops`)
+> - 09:35–09:50 — повтор: cgroups «Наследование лимитов» — 3 вопроса (15 мин, `devops-tutor`)
 > - 21:00 — закрытие: отчёт
-> Live-слот не ставим: Go в заморозке до 2026-11-23; live возобновляем 2026-11-23 (30 мин, `/live go`). Итого 2 ч 20 мин.
+> Live-слот не ставим: Go в «Заморозке»; после вскрытия — `/live go` (30 мин). Итого 2 ч 40 мин.
 > Статус: черновик. Подтверди или поправь в сессии `run.sh open`.
 
-> [!note] Итог дня — факт 2026-11-22
-> - Сделано (work-сессия): сверка vault ↔ Jira ↔ стенд — `HELL-2`…`HELL-5` и `KAN-4`…`KAN-8` удалены в UI, ссылки на них убраны из заметок; runbook переписан на «схема опыта + снятые цифры», `[!check]` заполнен (2026-11-22, источники nginx.org), `verified: true`, `last_verified: 2026-11-22`; `Notes/README` → `Networks/`; `vault-lint` — 0/0.
-> - MIN не выполнен: повтора по cgroups не было, карточка «Наследование лимитов» остаётся просроченной (due 2026-11-20).
-> - MAX выполнен частично: `[!check]` runbook обновлён, но прогон `devops-verifier` в артефактах не зафиксирован; Weekly Review не создан.
-> - Перенос: повтор cgroups + Weekly Review — на 2026-11-23 (лёгкий слот); 504 по `proxy_read_timeout` — `HELL-9`, запуск своего стенда — `HELL-6`.
+> [!note] Итог дня — факт 2026-11-23
+> - Лёгкий слот закрыт: повтор cgroups «Наследование лимитов» отмечен `[x]` (17:24), детали повтора не зафиксированы.
+> - Склонированы примеры Docker Deep Dive (`github.com/nigelpoulton/ddd-book`) в `Practice/Docker_Paulton/ddd-book` — свой `.git`, в vault не коммитится.
+> - MIN/MAX не выполнены: стенд не запущен, 504 по read-timeout не воспроизведён, runbook не менялся (mtime 2026-11-22).
+
+> [!note] Итог дня — факт 2026-11-24
+> - Доказательств нет: за день в vault не изменён ни один файл, коммитов нет; Board остался на 2026-11-23.
+> - Перенос: стенд `Practice/nginx/` (`HELL-6`), 504 по `proxy_read_timeout` (`HELL-9`) и Weekly Review — на 2026-11-25.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -109,6 +112,8 @@ tags: [devops, kanban]
 | 2026-11-20 | FULL | ☑   | nginx-стенд `Practice/nginx/` (static + reverse proxy, `/healthz`, 200 на `/` и `/api/`), TLS self-signed с SAN (verify OK, TLSv1.3/HTTP2, hostname mismatch 62, HSTS), 502/504 измерены (0.001 s RST против 2.003 s connect-timeout), runbook [[DevOps/Notes/Networks/nginx-reverse-proxy\|nginx: 502 и 504]]; Jira: эпик `KAN-4`, `KAN-6`/`KAN-7` → Done, `KAN-8` → In Progress (тикеты `KAN-4`…`KAN-8` удалены в UI 2026-11-22) | `HELL`: change-тикет не создаётся — `Change type` required без опций; 504 по `proxy_read_timeout` не воспроизведён; `KAN-5` не закрыт |
 | 2026-11-21 | — | ☐ | Учебной работы в vault нет: файлов, изменённых за день, нет (кроме Board утром), коммитов за 2026-11-21 нет; стенд `Practice/nginx/` не запущен, runbook без секции 504 по read-timeout, nginx-план в Jira не начат | День без MIN: 504 по `proxy_read_timeout` не воспроизведён, фактчек runbook не прогнан, `HELL-6`…`HELL-10` — без движения |
 | 2026-11-22 | FULL | ☐ | Сверка vault ↔ Jira ↔ стенд: `HELL-2`…`HELL-5` и `KAN-4`…`KAN-8` удалены в UI — ссылки на них убраны из заметок; runbook переписан на «схема опыта + снятые цифры», `[!check]` обновлён 2026-11-22 (источники nginx.org); `Notes/README` → `Networks/`; `vault-lint` 0/0 | MIN не выполнен (повтор cgroups), Weekly Review не создан, прогон `devops-verifier` не зафиксирован, 504 по read-timeout не воспроизведён |
+| 2026-11-23 | SHORT | ☐ | Лёгкий слот закрыт: повтор cgroups «Наследование лимитов» (`[x]` в Board 17:24); склонированы примеры Docker Deep Dive (`github.com/nigelpoulton/ddd-book`) в `Practice/Docker_Paulton/ddd-book` — свой `.git`, в vault не коммитится | MIN/MAX не выполнены: стенд не запущен, 504 по read-timeout не воспроизведён, runbook не менялся; детали повтора и практика по книге не зафиксированы |
+| 2026-11-24 | — | ☐ | Доказательств нет: за 2026-11-24 в vault не изменён ни один файл, коммитов нет; Board остался на 2026-11-23 | День без MIN: стенд `HELL-6`, 504 по `HELL-9` и Weekly Review — без движения |
 
 ## Связи
 

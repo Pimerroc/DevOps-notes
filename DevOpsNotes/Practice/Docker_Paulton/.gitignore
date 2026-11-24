@@ -1,0 +1,3 @@
+# Клон примеров книги Docker Deep Dive (github.com/nigelpoulton/ddd-book) — свой .git,
+# в vault не коммитится: воспроизводится клоном.
+ddd-book/

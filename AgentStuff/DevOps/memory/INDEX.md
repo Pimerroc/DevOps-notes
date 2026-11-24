@@ -6,6 +6,7 @@
 ## Инфраструктура и стенды
 
 - nginx-стенд `Practice/nginx/` — своя пересборка (`client` nginx:1.30, пустой `nginx/nginx.conf`, gin-бэк `app/` вне compose), не запущен; план в Jira: `HELL-6` (Implementing), `HELL-7`…`HELL-10` (Triage). Разбор 502/504 — `Notes/Networks/nginx-reverse-proxy.md` (цифры со старого удалённого стенда)
+- Docker Deep Dive: примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика не начата
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
 
