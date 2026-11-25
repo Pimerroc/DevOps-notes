@@ -21,36 +21,32 @@ tags: [devops, kanban]
 - Учёба-день → тип SHORT, делаем только MIN.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-23 (Пн, nginx-стенд: запуск и read-timeout)
+## Сегодня — 2026-11-25 (Ср, nginx-стенд: статика → прокси)
 
-- [ ] **MIN:** запустить свой стенд `Practice/nginx/`: заполнить `nginx/nginx.conf` (static + `proxy_pass` на бэк), поднять бэк из `app/`, `nginx -t` OK, `curl -I localhost:8080/` → 200 — `HELL-6`.
-- [ ] **MAX:** продолжить на том же стенде — 504 по `proxy_read_timeout`: upstream sleep 5 s, `proxy_read_timeout 2s`, `time_total` ≈ 2 s, строка `upstream timed out (110) while reading response header`; дописать раздел в runbook — `HELL-9`.
+- [ ] **MIN:** шаг 1 — статика: заполнить `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `docker compose exec client nginx -t`, `curl -I localhost:8080/` → 200 — `HELL-6` (перенос с 2026-11-23; разбито после 3 дней без движения). **Не сделано 2026-11-25:** `nginx.conf` — 0 байт, стенд не запущен; перенос на 2026-11-26.
+- [ ] **MAX:** шаг 2 — бэк в compose: `Dockerfile` для `app/`, `Run("0.0.0.0:80")` вместо `localhost:80`, `location /api/ { proxy_pass http://app:80/; }`, `curl localhost:8080/api/tanks` → 200 JSON — `HELL-6`. **Частично 2026-11-25:** бэк вынесен в `app/backend/` (свой `go.mod`, `server/main.go`, multi-stage `Dockerfile`); сервис не в compose, `Run("localhost:80")` не исправлен, `location /api/` нет; перенос на 2026-11-26.
 - [ ] **Go-слот:** — (Go в «Заморозке»; секция не вскрыта).
-- [x] **Лёгкий слот (15 мин):** повторение — карточка [[DevOps/Notes/Linux/Cgroups|Cgroups]] «Наследование лимитов» (просрочена с 2026-11-20, перенос с 2026-11-22): 3 вопроса без заметок, сверка по «Разбору».
-- **Перенесено с 2026-11-22:** Weekly Review — на 2026-11-24; повтор cgroups — в лёгкий слот.
+- [ ] **Лёгкий слот (15 мин):** повторение — HTTP-статусы: 504 vs 502 vs 503 vs 301/308 (due 2026-11-23, перенос). **Не подтверждён 2026-11-25**; перенос на 2026-11-26.
+- **Перенесено:** Weekly Review — на 2026-11-26 (третий перенос, режется до 20 мин); 504 по `proxy_read_timeout` (`HELL-9`) — на 2026-11-26, после прокси.
 
-> [!note] Контекст — 2026-11-23
-> - Понедельник, этап 1 Roadmap; Д5–Д8 — в «Заморозке», секцию не вскрываю: её темы в план не беру, вскрытие — отдельным решением.
-> - Хвост нити nginx: стенд собран, но не запущен (`nginx.conf` пуст, бэк `app/` вне compose); runbook описывает старый удалённый стенд, 504 по read-timeout не воспроизведён.
-> - План в Jira: `HELL-6` (Implementing) → DoD сегодня, `HELL-7`…`HELL-10` в Triage.
+> [!note] Контекст — 2026-11-25
+> - Среда, этап 1 Roadmap; Д5–Д8 — в «Заморозке», секцию не вскрываю: её темы в план не беру.
+> - Стенд не запускался с 2026-11-20: `nginx.conf` пуст (0 байт), бэк `app/` вне compose и слушает `localhost:80` — поэтому MIN урезан до статики.
+> - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` в Triage.
 
 > [!note] План дня — черновик
-> - 07:10–07:25 — чтение: nginx.org, `ngx_http_proxy_module` — `proxy_pass`, `proxy_connect_timeout`, `proxy_read_timeout`, `error_page` (15 мин, `devops-tutor`)
-> - 07:25–08:35 — практика: стенд `Practice/nginx/` — конфиг, бэк, `nginx -t`, `curl` 200 (70 мин, `devops`)
-> - 08:35–09:35 — практика: 504 по `proxy_read_timeout` + раздел в runbook (60 мин, `devops`)
-> - 09:35–09:50 — повтор: cgroups «Наследование лимитов» — 3 вопроса (15 мин, `devops-tutor`)
+> - 07:10–07:20 — чтение: nginx.org, `ngx_http_proxy_module` — `proxy_pass` (URI и завершающий слэш) (10 мин, `devops-tutor`)
+> - 07:20–08:20 — практика: статика — `nginx.conf`, `compose up`, `nginx -t`, `curl` 200 (60 мин, `devops`)
+> - 08:20–09:20 — практика: бэк в compose + `location /api/`, `curl` 200 (60 мин, `devops`)
+> - 09:20–09:35 — повтор: HTTP-статусы 502/503/504 (15 мин, `devops-tutor`)
 > - 21:00 — закрытие: отчёт
-> Live-слот не ставим: Go в «Заморозке»; после вскрытия — `/live go` (30 мин). Итого 2 ч 40 мин.
+> Live-слот не ставим: Go в «Заморозке». Итого 2 ч 25 мин.
 > Статус: черновик. Подтверди или поправь в сессии `run.sh open`.
 
-> [!note] Итог дня — факт 2026-11-23
-> - Лёгкий слот закрыт: повтор cgroups «Наследование лимитов» отмечен `[x]` (17:24), детали повтора не зафиксированы.
-> - Склонированы примеры Docker Deep Dive (`github.com/nigelpoulton/ddd-book`) в `Practice/Docker_Paulton/ddd-book` — свой `.git`, в vault не коммитится.
-> - MIN/MAX не выполнены: стенд не запущен, 504 по read-timeout не воспроизведён, runbook не менялся (mtime 2026-11-22).
-
-> [!note] Итог дня — факт 2026-11-24
-> - Доказательств нет: за день в vault не изменён ни один файл, коммитов нет; Board остался на 2026-11-23.
-> - Перенос: стенд `Practice/nginx/` (`HELL-6`), 504 по `proxy_read_timeout` (`HELL-9`) и Weekly Review — на 2026-11-25.
+> [!note] Итог дня — факт 2026-11-25
+> - MIN (статика) не выполнен: `nginx/nginx.conf` — 0 байт (mtime 2026-11-20), стенд не запущен, `curl localhost:8080` → connection refused.
+> - MAX частично: бэк вынесен в `Practice/nginx/app/backend/` — свой `go.mod`/`go.sum` (`module app`), `server/main.go` (код идентичен старому `app/main.go`), multi-stage `Dockerfile` (`golang:latest` → `scratch`, mtime 20:53). В compose не подключён, `Run("localhost:80")` не исправлен, `location /api/` нет; образ не собирался.
+> - Лёгкий слот (HTTP-статусы) и Go — без движения. Перенос MIN/MAX и лёгкого слота — на 2026-11-26.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -114,6 +110,7 @@ tags: [devops, kanban]
 | 2026-11-22 | FULL | ☐ | Сверка vault ↔ Jira ↔ стенд: `HELL-2`…`HELL-5` и `KAN-4`…`KAN-8` удалены в UI — ссылки на них убраны из заметок; runbook переписан на «схема опыта + снятые цифры», `[!check]` обновлён 2026-11-22 (источники nginx.org); `Notes/README` → `Networks/`; `vault-lint` 0/0 | MIN не выполнен (повтор cgroups), Weekly Review не создан, прогон `devops-verifier` не зафиксирован, 504 по read-timeout не воспроизведён |
 | 2026-11-23 | SHORT | ☐ | Лёгкий слот закрыт: повтор cgroups «Наследование лимитов» (`[x]` в Board 17:24); склонированы примеры Docker Deep Dive (`github.com/nigelpoulton/ddd-book`) в `Practice/Docker_Paulton/ddd-book` — свой `.git`, в vault не коммитится | MIN/MAX не выполнены: стенд не запущен, 504 по read-timeout не воспроизведён, runbook не менялся; детали повтора и практика по книге не зафиксированы |
 | 2026-11-24 | — | ☐ | Доказательств нет: за 2026-11-24 в vault не изменён ни один файл, коммитов нет; Board остался на 2026-11-23 | День без MIN: стенд `HELL-6`, 504 по `HELL-9` и Weekly Review — без движения |
+| 2026-11-25 | SHORT | ☐ | Бэк nginx-стенда вынесен в отдельный модуль `Practice/nginx/app/backend/`: свой `go.mod`/`go.sum` (`module app`), `server/main.go` (код идентичен старому `app/main.go` — перенос, не правка), multi-stage `Dockerfile` (`golang:latest` → `scratch`); старые `app/main.go`, `go.mod`, `go.sum` удалены | MIN не выполнен: `nginx/nginx.conf` — 0 байт, стенд не запущен (`curl localhost:8080` → connection refused); MAX не закрыт: бэк не в compose, `Run("localhost:80")` не исправлен, `location /api/` нет, образ не собирался; лёгкий слот (HTTP-статусы) без доказательств |
 
 ## Связи
 
