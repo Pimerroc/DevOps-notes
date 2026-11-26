@@ -9,10 +9,9 @@ verified: true
 last_verified: 2026-11-22
 tags: [devops, jira, jsm]
 ---
-
 # Jira: карта интерфейса
 
-> [!summary] Где в Jira что лежит и как не путать space, work type, request type, status, queue и SLA. Опора — фактическое состояние сайта `pimerroc.atlassian.net` на 2026-11-22.
+> [!summary] Где в Jira что лежит и как не путать space, work type, request type, status, queue и SLA. Опора — фактическое состояние сайта `<site>.atlassian.net` на 2026-11-22.
 
 ## Источники
 
@@ -27,7 +26,7 @@ tags: [devops, jira, jsm]
 
 ## Воспроизведение
 
-1. Открыть `https://pimerroc.atlassian.net` → **Spaces**.
+1. Открыть `https://<site>.atlassian.net` → **Spaces**.
 2. Сверить список пространств и их тип:
 
    | Space | Тип | Роль |
@@ -50,24 +49,24 @@ tags: [devops, jira, jsm]
 
 ### Пять сущностей
 
-| Сущность | Что это | Где живёт |
-|---|---|---|
-| Space | проект; граница тикетов и доступов | список Spaces |
-| Work type | категория работы | Project settings → Work types / Request types |
-| Request type | форма портала, привязанная к work type | Project settings → Request types |
+| Сущность          | Что это                                    | Где живёт                                                                                        |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Space             | проект; граница тикетов и доступов         | список Spaces                                                                                    |
+| Work type         | категория работы                           | Project settings → Work types / Request types                                                    |
+| Request type      | форма портала, привязанная к work type     | Project settings → Request types                                                                 |
 | Status / workflow | состояния и переходы конкретного work type | в team-managed service space отдельного раздела `Workflows` нет: Request types → `Edit workflow` |
-| Queue | сохранённый фильтр для агента | сайдбар → Queues |
+| Queue             | сохранённый фильтр для агента              | сайдбар → Queues                                                                                 |
 
 Плюс два слоя сверху: **SLA** (таймер на статус) и **Automation** (триггер → условие → действие).
 
 ### Фактические статусы `HELL`
 
-| Work type | Набор статусов |
-|---|---|
-| Request a change | Planning, Triage, Implementing, Review, Completed, Declined, Canceled, Blocked |
-| Report an incident | Open, Work in progress, Resolved, Closed, Canceled, Blocked |
-| Problem | Open, Under investigation, Under review, Closed, Canceled, Blocked |
-| Get IT help | Waiting for support, Waiting for customer, Escalated, Completed, Canceled, Blocked |
+| Work type          | Набор статусов                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| Request a change   | Planning, Triage, Implementing, Review, Completed, Declined, Canceled, Blocked     |
+| Report an incident | Open, Work in progress, Resolved, Closed, Canceled, Blocked                        |
+| Problem            | Open, Under investigation, Under review, Closed, Canceled, Blocked                 |
+| Get IT help        | Waiting for support, Waiting for customer, Escalated, Completed, Canceled, Blocked |
 
 Порядок переходов задаёт workflow, а не этот список: набор статусов сам по себе порядок не определяет.
 
@@ -112,16 +111,79 @@ tags: [devops, jira, jsm]
 > [!note] Добавлено агентом
 > Список снят через `searchJiraIssuesUsingJql(project = HELL)`; статусы и `Change type` сверены по каждому тикету. `HELL-2`…`HELL-5` (агентские, в том числе закрытые за пользователя) удалены в UI 2026-11-22. Остались тестовый `HELL-1` и план nginx-трека `HELL-6`…`HELL-10`, у всех запланированных — `Change type = Standard`.
 
-| Ключ | Тип | Статус | Что внутри |
-|---|---|---|---|
-| `HELL-1` | Email request | Waiting for support | тестовый тикет «s», не ITSM-контур |
-| `HELL-6` | Request a change | **Implementing** | ПЛАН: поднять reverse proxy руками с нуля; DoD — два URL 200, конфиг написан пользователем |
-| `HELL-7` | Request a change | Triage | ПЛАН: self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
-| `HELL-8` | Request a change | Triage | ПЛАН: 502 (RST) и 504 (молчаливый upstream), логи `error.log`; DoD — оба кода с таймингами |
-| `HELL-9` | Request a change | Triage | ПЛАН: 504 через `proxy_read_timeout` на медленном upstream; DoD — 504 в `curl` и логе |
-| `HELL-10` | Request a change | Triage | ПЛАН: нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после keepalive; DoD — сравнение до/после |
+| Ключ      | Тип              | Статус              | Что внутри                                                                                                 |
+| --------- | ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `HELL-1`  | Email request    | Waiting for support | тестовый тикет «s», не ITSM-контур                                                                         |
+| `HELL-6`  | Request a change | **Implementing**    | ПЛАН: поднять reverse proxy руками с нуля; DoD — два URL 200, конфиг написан пользователем                 |
+| `HELL-7`  | Request a change | Triage              | ПЛАН: self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
+| `HELL-8`  | Request a change | Triage              | ПЛАН: 502 (RST) и 504 (молчаливый upstream), логи `error.log`; DoD — оба кода с таймингами                 |
+| `HELL-9`  | Request a change | Triage              | ПЛАН: 504 через `proxy_read_timeout` на медленном upstream; DoD — 504 в `curl` и логе                      |
+| `HELL-10` | Request a change | Triage              | ПЛАН: нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после keepalive; DoD — сравнение до/после           |
 
 **Удаление тикетов через MCP недоступно.** В каталоге 26 инструментов Atlassian MCP и в полном реестре операций нет `delete` / `trash` / `archive` для Jira work item — чистка только через UI проекта. Так и было сделано: `HELL-2`…`HELL-5` удалены вручную.
+
+### Напоминания о плане на Free-плане
+
+> [!note] Добавлено агентом — 2026-11-26 (переписано)
+> Прошлая версия начиналась с расчёта квоты и не отвечала на вопрос «что нажимать». Здесь наоборот: сначала границы возможного, потом шаги.
+
+**Задача.** Push на телефон, если тикет дня не начат или не двигается.
+
+### Что Jira умеет, а что нет
+
+- **Умеет:** запуск по cron → проверка условия → действие (комментарий, смена поля, письмо, переход статуса).
+- **Не умеет:** «повторять каждые 5–10 минут, пока статус не сменится». Такого шага в automation нет: каждый запуск независим, управлять можно только расписанием (cron) и условием.
+- **Push на телефон даёт не правило, а уведомления Atlassian.** Правило создаёт событие (комментарий с упоминанием, смена assignee), приложение Atlassian показывает его как push. Нет приложения или выключены уведомления — правило отработает, телефон промолчит.
+
+### Квота запусков
+
+Шаг — это каждый исполненный триггер, условие и действие. Free-план: **JSM — 1 250 шагов/мес** на подписку, Jira — 150; счёт общий на все правила сайта.
+
+| Cron (07:00–21:00) | Прогонов в день | Шагов в месяц | Влезает в 1 250 |
+|---|---|---|---|
+| `*/10` | 84 | ≈ 5 040 | нет, вчетверо больше |
+| `*/30` | 28 | ≈ 1 680 | нет |
+| `0 *` (каждый час) | 14 | ≈ 840 | да, запас тонкий |
+| `0 7,13,19` | 3 | ≈ 120–180 | да, с большим запасом |
+
+### Шаги: правило «тикет дня не начат»
+
+Предусловия (без них правило бесполезно):
+1. `Assignee` на тикетах — ты.
+2. `Due date` заполнен у активных тикетов: `HELL-6`…`HELL-10` сейчас без дат.
+3. Приложение Atlassian на телефоне, push включён.
+
+Действия в UI:
+1. Проект `HELL` → **Project settings** → **Automation** → **Create rule**.
+2. Имя: `Тикет дня не начат`.
+3. Триггер → **Scheduled** → «Run this rule on a schedule» → cron `0 7,13,19 * * *`. Если есть переключатель «Run a JQL query» — включить и вставить:
+   `project = HELL AND status = Triage AND duedate <= now()`
+4. Действие → **Add comment**:
+   `Не начато. MIN на сегодня — в Board. [~accountid:<твой>]`
+   `accountId` берётся из `https://<site>.atlassian.net/rest/api/3/myself` (поле `accountId`) или из URL своего профиля.
+5. Опубликовать → включить.
+6. **Проверка:** Automation → Audit log должен показать прогон; в тикете — комментарий.
+
+Второе правило (по желанию): `Нет движения` — тот же триггер раз в день, JQL `project = HELL AND status = Implementing AND updated <= -2d`, действие — метка `stale`.
+
+### Если не сработало — по порядку
+
+1. Правило включено? Выключенное правило в Audit log не появляется.
+2. JQL вообще возвращает тикеты? Прогнать тот же JQL в Issues → Search — пустой результат объясняет тишину.
+3. `Due date` заполнен? Пустая дата не проходит условие `duedate <= now()`.
+4. Часовой пояс cron: сверить метки времени в Audit log со своим — если расходится, cron считается в другом поясе.
+5. Квота: Settings → System → Global automation → Usage.
+6. Телефон: упомяни себя вручную в комментарии. Не пикнуло — проблема в уведомлениях, а не в правиле.
+
+### Чего не делать
+
+- Не ставить `*/5`, `*/10` — квота выгорит за сутки, встанут все правила проекта.
+- Не заводить отдельное правило на каждую тему: одно правило + JQL дешевле по шагам и проще в отладке.
+- Не рассчитывать, что комментарий уйдёт «внутрь»: в JSM по умолчанию он может быть виден клиенту — проверить на первом же прогоне.
+
+### Если нужен именно повтор каждые 5–10 минут
+
+Тогда Jira остаётся источником статусов, а напоминает локальный таймер: systemd user timer раз в 10 минут дёргает Jira REST по тому же JQL и шлёт push в телефон (ntfy/Telegram), с троттлингом «не чаще одного push в 15 минут на тикет». Автоматизационные шаги не расходуются, нужен только API-токен в файле `chmod 600`. Реализация — отдельной задачей, когда правила из Jira начнут стабильно срабатывать.
 
 ## Вопросы
 
@@ -139,7 +201,14 @@ tags: [devops, jira, jsm]
 
 > [!check] Проверено
 > - Дата: 2026-11-22
-> - Окружение: Jira Cloud, site `pimerroc.atlassian.net`, JSM Free; MCP Atlassian v2
+> - Окружение: Jira Cloud, site `<site>.atlassian.net`, JSM Free; MCP Atlassian v2
 > - Источники: support.atlassian.com (work types, request types, queues, SLA, automation, migration); MCP `listJiraProjects`, `listJiraProjectIssueTypesMetadata`, `listJiraStatuses`, `getJsmRequestCreationOptions`, `getJsmRequest`, `listJiraIssueTransitions`, `getJsmRequestTypeFields`
 > - Проверенные команды: `searchJiraIssuesUsingJql(project = HELL)` вернул `HELL-1`, `HELL-6`…`HELL-10` (все запланированные — `Change type = Standard`, `HELL-6` — `Implementing`); `HELL-2`…`HELL-5` в выдаче отсутствуют — удалены в UI; `getJsmRequest` по `HELL-6` — approvals пусто; ранее: `decideJsmRequestApproval` — HTTP 403, `transitionJsmRequest` — HTTP 500, `transitionJiraIssue` — рабочий путь переходов; реестр операций MCP не содержит delete/trash/archive для work item; миграционный путь сверен с официальной статьёй
 > - Не проверено: точные названия пунктов меню в живом UI; доступность SLA на Free-плане; удаление request types и сама миграция не выполнялись; планы `HELL-6`…`HELL-10` не выполнены
+
+> [!check] Проверено — квоты автоматизации 2026-11-26
+> - Дата: 2026-11-26
+> - Окружение: Jira Cloud / JSM Free, site `<site>.atlassian.net`
+> - Источники: [Automation step allowances](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) (JSM/Service Collection Free — 1 250 шагов/мес, Jira Free — 150; usage-based billing с 2026-12-03), [Automation service limits](https://support.atlassian.com/cloud-automation/docs/automation-service-limits/) (5 одновременных правил на Free, предупреждение против интервала 5 минут), [Limitations in team-managed projects](https://support.atlassian.com/cloud-automation/docs/limitations-in-team-managed-projects-for-automation-rules/), [Jira automation triggers](https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/) (Scheduled: фиксированный интервал или cron)
+> - Проверенные команды: `searchJiraIssuesUsingJql(project = HELL ORDER BY key ASC)` — 6 тикетов, `duedate` пуст у всех; арифметика шагов пересчитана от числа прогонов; JQL-формы `duedate < now()` и `now()` для полей Due/Updated — [JQL functions](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) и [JQL operators](https://support.atlassian.com/jira-software-cloud/docs/jql-operators/); относительная дата вида `updated > -1w` — страница service limits
+> - Не проверено: доступность действий «Add comment» / «Edit work item» в team-managed JSM; поведение internal note в автоматизации; push на телефон — приложение не проверялось; правила не создавались; поведение scheduled-триггера с JQL на реальном проекте; точные подписи кнопок в Project settings → Automation; часовой пояс, в котором считается cron; ответ `/rest/api/3/myself` на этом сайте

@@ -4,9 +4,9 @@ status: growing
 topic: roadmap
 difficulty: 1
 created: 2026-11-06
-review_at: 2026-11-14
+review_at: 2026-12-03
 verified: true
-last_verified: 2026-11-07
+last_verified: 2026-11-26
 tags: [devops, roadmap]
 ---
 
@@ -15,6 +15,13 @@ tags: [devops, roadmap]
 > [!summary] Этапный план практики поверх имеющейся теории. Порядок этапов фиксирован, темп свободный. Этап закрыт выходным критерием (артефакт + проверка), а не временем. Дневные цели — минимум/максимум, не часы.
 
 > [!info] Диагностика 2026-11-06: **20/30 (67%)**. Сильные — IaC/CI-CD и сети (теория); приоритет — Linux internals, containers, Kubernetes, security. Git пропущен (learngitbranching + практика).
+
+> [!note] Добавлено агентом — позиция на 2026-11-26 (ревизия плана)
+> **Где я сейчас.** Текущий этап — **2 «Сеть»**. Этап 1 пройден на 4/8 (Д1–Д4, 10–14.11); Д5–Д8 (OOM, `Type=notify`, LVM, runbook диагностики) запаркованы — см. ниже.
+> **Почему так, а не иначе.** Последняя неделя ушла на nginx-стенд своими руками (`HELL-6`…`HELL-10`). Это содержание этапа 2, а не этапа 1. Правится не факт, а план: он подтягивается к тому, что реально делается.
+> **Живой поток один.** Основной этап + два фоновых: Go 15–20 мин и повторение из [[DevOps/Review Queue|Review Queue]]. Новый поток не открывается, пока этап не закрыт по DoD.
+> **Бюджет дня:** 2–3 ч в день с парами, 5–6 ч в понедельник и в свободные утра. «7 часов в день» — не норма, а верхняя граница для понедельника. Точные окна считаются по личному расписанию, которое лежит вне репозитория.
+> **Причина прошлой хаотичности.** Три вещи: этап 1 был расписан по дням, этапы 2–8 — одной строкой; работа шла на неделю вперёд плана; пять потоков делили 2–3 свободных часа.
 
 ## Как работать с планом
 
@@ -27,6 +34,17 @@ tags: [devops, roadmap]
 | В — реальные задачи | SadServers / KodeKloud Engineer, bash/awk на задачах | 2–3 слота/нед |
 | Г — тренды и сертификаты | platform engineering, AIOps, SPE; Terraform Associate, KCNA | 1 слот/нед |
 | Д — Go | Фазы 1–4, см. ниже | 1 слот/день |
+
+> [!note] Добавлено агентом — что с потоками после ревизии 2026-11-26
+> | Поток | Статус | Решение |
+> |---|---|---|
+> | А — книга | закрыт 2026-11-18 | остаётся как история; слот не занимает |
+> | Б — этапы | живой, единственный основной | текущий — этап 2 |
+> | В — реальные задачи | вплетён в Б | утренний KodeKloud идёт по теме текущего этапа; отдельной дорожки нет |
+> | Г — тренды и сертификаты | воскресенье, по остатку сил | 30 мин consolidation, а не слот |
+> | Д — Go | фоновый | 15–20 мин после MIN; этап не блокирует |
+>
+> В [[DevOps/Board|Board]] — одна дорожка «Сегодня». Отдельные очереди по потокам больше не ведутся: статусы и дедлайны живут в Jira, учебная бухгалтерия — в vault.
 
 **Типы дня** (определяется утром):
 
@@ -52,6 +70,9 @@ tags: [devops, roadmap]
 
 Воскресенье — consolidation: повторение, фактчек, [[Templates/Weekly Review|Weekly Review]], без новой теории.
 
+> [!note] Добавлено агентом — 2026-11-26
+> Суббота и воскресенье — не учебные дни vault: только KodeKloud утром, этап и Go-слот не ставятся. Consolidation переехал на **понедельник** (день без пар): повторение, фактчек, Weekly Review. Окна под MIN/MAX — по личному расписанию вне репозитория.
+
 ## Поток А — книга (до закрытия)
 
 > [!note] Добавлено агентом — статус на 2026-11-18
@@ -76,9 +97,22 @@ tags: [devops, roadmap]
 
 Ставить kubectl/terraform/trivy/dive — в начале соответствующего этапа. Ставка инструментов этапа 1 (на хосте отсутствуют): `stress-ng`, `strace`, `lvm2` — в день 1. Ansible уже есть в `Practice/.venv` (pip), системного нет.
 
+> [!note] Добавлено агентом — статус этапов на 2026-11-26
+> | Этап | Статус | Что осталось до DoD |
+> |---|---|---|
+> | 1 Linux internals | 4/8, хвост запаркован | runbook диагностики вернётся после этапа 2, когда будет чем диагностировать |
+> | 2 Сеть | **текущий**, старт 2026-11-26 | nginx-стенд (`HELL-6`…`HELL-10`), tcpdump, DNS, квиз HTTP-статусы, runbook «Недоступен сервис» |
+> | 3 Containers | следующий | compose-стенд собирается уже в этапе 2; остаются слои/кэш, PID 1, аудит Dockerfile'ов |
+> | 4–8 | не начаты | детализация — в день старта, не раньше |
+>
+> Детальный план этапа 2 лежит ниже — он и есть «раскладка в день старта» по правилу детализации.
+
 **Правило детализации:** этап, на который заходим, раскладывается на дни (MIN/MAX) в момент старта — так план не протухает. **Каждый день начинается с теоретического блока** (один источник + 3–5 тезисов своими словами, ≤30 мин): лаба без теории — это набор команд. Источники-минимум на этап указываются при старте этапа; если темы нет в книгах — man 7 / official docs / kernel docs. Детальный план этапа 1 ниже; этапы 2–8 раскладываются по той же схеме.
 
 ### Этап 1 — детальный план (8 дней)
+
+> [!note] Добавлено агентом — статус 2026-11-26
+> Д1–Д4 закрыты (10–14.11). Д5–Д8 запаркованы и в план дня не берутся: OOM/journald, `Type=notify`, LVM-лаба и runbook «Диагностика зависшего сервиса» — это диагностика, её лучше ставить после этапа 2, когда есть сеть и стенд. План сохранён как справка, порядок в нём не переигрывается: при возврате берём сверху вниз.
 
 Источники-минимум этапа: `man 7 namespaces`, `man 7 pid_namespaces`, `man 1 unshare`, `man 1 nsenter` (дни 1–3); `man 5 systemd.resource-control`, `man 1 systemd-cgtop` (дни 4–5); `man 5 systemd.service`, freedesktop sd_notify (день 6); `man 8 lvm` / Red Hat LVM admin guide (день 7). Kerrisk, LWN «Namespaces in operation»: [p1](https://lwn.net/Articles/531114/), [p3](https://lwn.net/Articles/531419/), [p5](https://lwn.net/Articles/532593/), [p7](https://lwn.net/Articles/580893/).
 
@@ -92,6 +126,36 @@ tags: [devops, roadmap]
 | 6 | Типы юнитов и `Type=`: кто сигнализирует о готовности и почему это важно | Порт `Systemd-unit.md` на `Type=notify` + `sd_notify` | сравнение simple/exec/notify на своём сервисе, разбор в journald |
 | 7 | LVM: PV/VG/LV, snapshot как CoW | LVM-лаба: snapshot, resize | восстановление из snapshot; заметка (у тебя уже есть база — эксперименты были) |
 | 8 | Метод диагностики: от симптома к слою (proc → fd → syscall → cgroup → лог) | Черновик runbook «Диагностика зависшего сервиса» (ps → lsof → strace → journalctl → systemd-cgtop) | прогнать runbook на живом случае + фактчек + модульный квиз 10 открытых вопросов |
+
+### Этап 2 — детальный план (сеть, старт 2026-11-26)
+
+> [!note] Добавлено агентом — детализация в день старта этапа
+> Источники-минимум: `man 8 ip-netns`, `man 8 ip-route`, `man 8 tcpdump`, `man 7 tcp`, `man 5 resolv.conf`, `man 5 nsswitch.conf`; docs nginx — `ngx_http_proxy_module`, `ngx_http_ssl_module`, `ngx_http_upstream_module`; RFC 9110 (HTTP semantics).
+> Первые четыре дня — nginx-стенд своими руками: он же `HELL-6`…`HELL-10`, работа уже начата, начинать этап с теории «с нуля» незачем. Дальше — то, чего в стенде нет: изоляция, маршрутизация, пакеты, резолв.
+
+| День | Теория-минимум | MIN | MAX |
+|---|---|---|---|
+| 1 | `proxy_pass` и URI: что делает завершающий слэш, зачем `proxy_set_header Host` | Статика: свой `nginx.conf` (`listen 80`, `root`, `index`), `docker compose up -d client`, `docker compose exec client nginx -t`, `curl -I localhost:8080/` → 200 (`HELL-6`) | Сервис `app` в compose + `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON (`HELL-6` DoD) |
+| 2 | TLS: цепочка, SAN, чем hostname verification отличается от проверки подписи | `openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 365 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"`; `openssl verify -CAfile lab.crt lab.crt` → `OK` | `listen 443 ssl` + редирект 80→443, `curl --cacert lab.crt https://localhost:8443/` → 200; `openssl s_client -connect localhost:8443 -servername localhost -verify_hostname wrong.local` → hostname mismatch (`HELL-7`) |
+| 3 | 502 и 504: RST против таймаута чтения, какой таймаут какой код даёт | Остановить upstream → 502 за миллисекунды + `connect() failed (111: Connection refused)` в `error.log` (`HELL-8`) | Медленный upstream + `proxy_read_timeout 2s` → 504 ровно через 2 с + `upstream timed out (110) while reading response header` (`HELL-8`, `HELL-9`) |
+| 4 | keepalive к upstream: `proxy_http_version 1.1` и пустой `Connection` — обязательны до nginx 1.29.7, начиная с неё HTTP/1.1 по умолчанию | Базовый прогон: `seq 1 500 \| xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/`; `ss -tan` до/после; `docker stats --no-stream` (`HELL-10`) | `upstream { server app:8080; keepalive 16; }` + `proxy_http_version 1.1` + `proxy_set_header Connection ""`, повтор прогона, таблица до/после: ESTABLISHED/TIME_WAIT, `urt=` из access.log (`HELL-10`) |
+| 5 | netns + маршрутизация: чем `ip netns` отличается от `unshare --net`, кто делает NAT | `ip netns add n1` + veth-пара, адреса `10.0.0.1/24` / `10.0.0.2/24`, `ip netns exec n1 ping -c3 10.0.0.1` | NAT: `iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -o <wan-if> -j MASQUERADE` при `net.ipv4.ip_forward=1`; проверить `ip netns exec n1 ping -c3 1.1.1.1`, затем `ip route get` внутри и снаружи |
+| 6 | TCP-хендшейк и где его видно; RST против FIN | `tcpdump -ni any 'tcp port 8080' -c 20` при одном `curl` → SYN / SYN-ACK / ACK, разобрать номера | Поймать RST при остановленном upstream; `ss -i` — `rtt`, `retrans`, `cwnd`; объяснить, почему 502 приходит мгновенно |
+| 7 | DNS: `resolv.conf` против `nsswitch.conf`, TTL и кэш | `dig +trace example.com`, `dig A`/`AAAA`, `getent hosts example.com` — сравнить источники ответа | Сломать резолв в контейнере (`--dns`/`resolv.conf`), зафиксировать, что показывают `getent` и `curl` (код 6 против 502) |
+| 8 | HTTP-статусы: кто отвечает 4xx, кто 5xx, что видит клиент при отказе прокси | 10 открытых вопросов по RFC 9110: 1xx–5xx, когда какой и кто его ставит | Черновик runbook «Недоступен сервис — проверка по слоям»: `curl -v` → `getent hosts` → `ss -ltnp` → `tcpdump` → `error.log`; фактчек |
+
+## Парковка — справочный блок
+
+> [!note] Добавлено агентом — 2026-11-26
+> Это не «заморозка» и не провал: темы не блокируют этап 2 и возвращаются по триггеру, а не по дате.
+>
+> | Тема | Триггер возврата |
+> |---|---|
+> | OOM killer + journald | первое попадание в memory limit на стенде (или этап 3, PID 1) |
+> | `Type=notify` + `sd_notify` | когда пишем свой unit для сервиса этапа 3 |
+> | `io.max` / `IOReadIOPSMax` | когда появится дисковая нагрузка на стенде |
+> | LVM snapshot | перед этапом 4, когда понадобится «откатить сервер» |
+> | runbook «Диагностика зависшего сервиса» | конец этапа 2: без сети метод неполный, дописывается после tcpdump |
 
 ## Поток В — реальные задачи
 
@@ -169,3 +233,10 @@ Go — язык экосистемы DevOps (Docker, Kubernetes, Terraform, Prom
 > - Проверенные команды: `lsns`, `nsenter`, `systemd-run --property`, флаги `unshare --user --map-root-user --pid --fork --mount-proc` — на этом хосте 2026-11-07; `unshare --pid` без user namespace даёт Operation not permitted (воспроизведено)
 > - Фактчек: прогон верификатором 2026-11-07, риск low; исправлены `cgtop`→`systemd-cgtop`, несуществующее `IOMax`→`io.max`/`IOReadIOPSMax=`, добавлены отсутствующие инструменты этапа 1 (stress-ng, strace, lvm2)
 > - Не проверено: наличие kubectl/terraform/dive/trivy (не установлены — установка внутри своих этапов); SadServers/KodeKloud — доступность и формат задач сверить при первом заходе; TLPI — файл в Books отсутствует, только справочник по необходимости
+
+> [!check] Проверено — ревизия плана 2026-11-26
+> - Дата: 2026-11-26
+> - Окружение: Arch Linux, docker 29.10.0, nginx 1.30.8, curl 8.23.0, OpenSSL 4.1.0; инструменты этапа 2 на хосте: `ip`, `tcpdump`, `dig`, `ss`, `iptables`, `openssl` — установлены, `net.ipv4.ip_forward=1`
+> - Источники: личное расписание занятий (вне репозитория), docs nginx (`ngx_http_proxy_module`, `ngx_http_ssl_module`, `ngx_http_upstream_module`), `man 8 ip-netns`, `man 8 ip-route`, `man 8 tcpdump`, `man 7 tcp`, `man 5 resolv.conf`, `man 5 nsswitch.conf`, RFC 9110
+> - Проверенные команды: `openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 365 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"` и `openssl verify -CAfile lab.crt lab.crt` → `lab.crt: OK` (временный каталог, 2026-11-26); `openssl s_client -verify_hostname` присутствует в 4.1.0; `proxy_pass` с URI внутри `location /api/` отрезает префикс — семантика из nginx.org; с nginx 1.29.7 `proxy_http_version 1.1` и пустой `Connection` для keepalive — уже дефолт
+> - Не проверено: NAT-цепочка этапа 2 в изолированном netns целиком не прогонялась; `proxy_read_timeout 2s` и тайминг 504 — ожидание, стенд не запущен; `curl -I` на статике вернёт 200 только при существующем `index.html`; в `HELL-7` шаг 6 указывает `curl -verify_hostname` — такого флага у curl нет (hostname mismatch проверяется `openssl s_client -verify_hostname` или `curl --resolve`); поля `Due date` у тикетов пустые

@@ -21,38 +21,36 @@ tags: [devops, kanban]
 - Учёба-день → тип SHORT, делаем только MIN.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-25 (Ср, nginx-стенд: статика → прокси)
+## Сегодня — 2026-11-26 (Чт, nginx-стенд: статика → прокси)
 
-- [ ] **MIN:** шаг 1 — статика: заполнить `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `docker compose exec client nginx -t`, `curl -I localhost:8080/` → 200 — `HELL-6` (перенос с 2026-11-23; разбито после 3 дней без движения). **Не сделано 2026-11-25:** `nginx.conf` — 0 байт, стенд не запущен; перенос на 2026-11-26.
-- [ ] **MAX:** шаг 2 — бэк в compose: `Dockerfile` для `app/`, `Run("0.0.0.0:80")` вместо `localhost:80`, `location /api/ { proxy_pass http://app:80/; }`, `curl localhost:8080/api/tanks` → 200 JSON — `HELL-6`. **Частично 2026-11-25:** бэк вынесен в `app/backend/` (свой `go.mod`, `server/main.go`, multi-stage `Dockerfile`); сервис не в compose, `Run("localhost:80")` не исправлен, `location /api/` нет; перенос на 2026-11-26.
+- [ ] **MIN:** шаг 1 — статика: заполнить `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `docker compose exec client nginx -t`, `curl -I localhost:8080/` → 200 — `HELL-6` (перенос с 2026-11-23; не сделано 2026-11-25: `nginx.conf` — 0 байт, стенд не запущен).
+- [ ] **MAX:** шаг 2 — бэк в compose: сервис `app` (`build: ./app/backend`, без `ports:` — 8080 на хосте занят nginx), `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON — `HELL-6` (Dockerfile `golang:alpine3.24` → `scratch`, `ENTRYPOINT ["/bin/server"]` и `Run("0.0.0.0:8080")` готовы 2026-11-25, застейджены).
 - [ ] **Go-слот:** — (Go в «Заморозке»; секция не вскрыта).
-- [ ] **Лёгкий слот (15 мин):** повторение — HTTP-статусы: 504 vs 502 vs 503 vs 301/308 (due 2026-11-23, перенос). **Не подтверждён 2026-11-25**; перенос на 2026-11-26.
-- **Перенесено:** Weekly Review — на 2026-11-26 (третий перенос, режется до 20 мин); 504 по `proxy_read_timeout` (`HELL-9`) — на 2026-11-26, после прокси.
+- [ ] **Лёгкий слот (15 мин):** повторение — [[DevOps/Diagnostics/2026-11-06]] «Linux internals: namespaces, systemd, overlayfs» (conf 1, due 2026-11-23 — самый старый просроченный).
+- **Перенесено:** Weekly Review — сегодня, 20 мин, после MAX (четвёртый перенос, дальше не двигать); 504 по `proxy_read_timeout` (`HELL-9`) — после прокси, если останется время.
 
-> [!note] Контекст — 2026-11-25
-> - Среда, этап 1 Roadmap; Д5–Д8 — в «Заморозке», секцию не вскрываю: её темы в план не беру.
-> - Стенд не запускался с 2026-11-20: `nginx.conf` пуст (0 байт), бэк `app/` вне compose и слушает `localhost:80` — поэтому MIN урезан до статики.
+> [!note] Контекст — 2026-11-26
+> - Четверг; текущий этап Roadmap — 2 «Сеть» (ревизия 2026-11-26). Хвост этапа 1 (Д5–Д8) переехал в «Парковку» Roadmap — в план дня не берётся.
+> - Стенд не запускался с 2026-11-20: `nginx.conf` пуст (0 байт). Вечером 2026-11-25 бэк доведён: `golang:alpine3.24` → `scratch` (12 МБ), `ENTRYPOINT ["/bin/server"]`, `Run("0.0.0.0:8080")`, README со сборкой — застейджено, не закоммичено.
 > - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` в Triage.
 
 > [!note] План дня — черновик
-> - 07:10–07:20 — чтение: nginx.org, `ngx_http_proxy_module` — `proxy_pass` (URI и завершающий слэш) (10 мин, `devops-tutor`)
-> - 07:20–08:20 — практика: статика — `nginx.conf`, `compose up`, `nginx -t`, `curl` 200 (60 мин, `devops`)
-> - 08:20–09:20 — практика: бэк в compose + `location /api/`, `curl` 200 (60 мин, `devops`)
-> - 09:20–09:35 — повтор: HTTP-статусы 502/503/504 (15 мин, `devops-tutor`)
-> - 21:00 — закрытие: отчёт
-> Live-слот не ставим: Go в «Заморозке». Итого 2 ч 25 мин.
-> Статус: черновик. Подтверди или поправь в сессии `run.sh open`.
-
-> [!note] Итог дня — факт 2026-11-25
-> - MIN (статика) не выполнен: `nginx/nginx.conf` — 0 байт (mtime 2026-11-20), стенд не запущен, `curl localhost:8080` → connection refused.
-> - MAX частично: бэк вынесен в `Practice/nginx/app/backend/` — свой `go.mod`/`go.sum` (`module app`), `server/main.go` (код идентичен старому `app/main.go`), multi-stage `Dockerfile` (`golang:latest` → `scratch`, mtime 20:53). В compose не подключён, `Run("localhost:80")` не исправлен, `location /api/` нет; образ не собирался.
-> - Лёгкий слот (HTTP-статусы) и Go — без движения. Перенос MIN/MAX и лёгкого слота — на 2026-11-26.
+> - 07:10–07:20 — чтение: nginx.org, `ngx_http_proxy_module` → `proxy_pass` (Description: URI и завершающий слэш), 10 мин (`devops-tutor`)
+> - 07:20–08:20 — практика: статика — `nginx/nginx.conf`, `compose up -d client`, `nginx -t`, `curl -I localhost:8080/` → 200, 60 мин (`devops`)
+> - 08:20–09:30 — практика: бэк в compose — сервис `app`, `location /api/`, `curl localhost:8080/api/tanks` → 200 JSON, 70 мин (`devops`)
+> - 09:30–09:45 — повтор: [[DevOps/Diagnostics/2026-11-06]] — Linux internals: namespaces, systemd, overlayfs, 5 вопросов, 15 мин (`devops-tutor`)
+> - 20:30–21:00 — Weekly Review (20 мин) + закрытие: отчёт (`devops`)
+> Live-слот не ставим: Go в «Заморозке». Итого 2 ч 55 мин (4 блока + закрытие).
+> Статус: черновик. Подтверди или поправь в сессии `AgentStuff/DevOps/harness/run.sh open`.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
 Заморозка ≠ провал: хвост уезжает за главной нитью и вскрывается всё разом, не по карточке.
 
 > [!note] Снято 2026-11-18: разбор лабы DNS/TLS и повтор T1–T6 — закрываются сегодня, вне пакета. Остальное вскрывается 2026-11-23.
+
+> [!note] Добавлено агентом — 2026-11-26
+> Секция не вскрыта 23.11. Пункт «Д5–Д8 этапа 1» переехал в «Парковку» Roadmap: возврат по триггеру (OOM при memory limit, unit в этапе 3, LVM перед этапом 4, runbook после tcpdump), а не по дате. Остальные пункты остаются как есть.
 
 - [x] Фактчек `Cgroups.md` + блок `[!check]` + заполнение «Как работает» (закрыто 2026-11-19)
 - [ ] Повтор Diagnostics 2026-11-06 (интервал сброшен на 2026-11-23 — догонять не нужно)
