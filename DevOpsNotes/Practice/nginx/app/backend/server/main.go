@@ -26,5 +26,5 @@ func main() {
 	router := gin.Default()
 	router.GET("/tanks", getTanks)
 
-	router.Run("localhost:80")
+	router.Run("0.0.0.0:8080")
 }
