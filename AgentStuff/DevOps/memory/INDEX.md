@@ -7,7 +7,7 @@
 
 - nginx-стенд `Practice/nginx/` — своя пересборка (`client` nginx:1.30, пустой `nginx/nginx.conf`, gin-бэк `app/` вне compose), не запущен; план в Jira: `HELL-6` (Implementing), `HELL-7`…`HELL-10` (Triage). Разбор 502/504 — `Notes/Networks/nginx-reverse-proxy.md` (цифры со старого удалённого стенда)
 - nginx-стенд 2026-11-25: бэк — `Practice/nginx/app/backend/` (свой `go.mod`/`go.sum`, `module app`; `server/main.go` с `/tanks` и `Run("localhost:80")`; multi-stage `Dockerfile` `golang:latest` → `scratch`, не собирался); в compose не подключён
-- Docker Deep Dive: примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика не начата
+- Docker Deep Dive (Poulton): примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика по примерам не начата. С 2026-11-26 — фокус свободного слота, этап 3 «Containers» считается начатым досрочно (статус в [[DevOps/Roadmap|Roadmap]])
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
 

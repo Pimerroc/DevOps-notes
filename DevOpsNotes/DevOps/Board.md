@@ -21,27 +21,30 @@ tags: [devops, kanban]
 - Учёба-день → тип SHORT, делаем только MIN.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-26 (Чт, nginx-стенд: статика → прокси)
+## Сегодня — 2026-11-26 (Чт, режим: отдых + Poulton)
 
-- [ ] **MIN:** шаг 1 — статика: заполнить `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `docker compose exec client nginx -t`, `curl -I localhost:8080/` → 200 — `HELL-6` (перенос с 2026-11-23; не сделано 2026-11-25: `nginx.conf` — 0 байт, стенд не запущен).
-- [ ] **MAX:** шаг 2 — бэк в compose: сервис `app` (`build: ./app/backend`, без `ports:` — 8080 на хосте занят nginx), `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON — `HELL-6` (Dockerfile `golang:alpine3.24` → `scratch`, `ENTRYPOINT ["/bin/server"]` и `Run("0.0.0.0:8080")` готовы 2026-11-25, застейджены).
+> [!note] Добавлено агентом — 2026-11-26
+> Режим дня — отдых, а не «стенд до DoD». Учебное только по желанию и всегда с регистрацией: вечером строка в [[DevOps/Learning Log|Learning Log]]. Правило — Roadmap, п. 6 («свободный слот с регистрацией»).
+
+- [ ] **MIN:** свободный слот — Poulton, «Docker Deep Dive»: раздел по выбору, 20–30 мин. Вечером записать: что прочитал, что попробовал, что осталось.
+- [ ] **Если захочется:** один пример из `Practice/Docker_Paulton/ddd-book` — запустить, разобрать `docker ps` / `docker inspect`.
 - [ ] **Go-слот:** — (Go в «Заморозке»; секция не вскрыта).
-- [ ] **Лёгкий слот (15 мин):** повторение — [[DevOps/Diagnostics/2026-11-06]] «Linux internals: namespaces, systemd, overlayfs» (conf 1, due 2026-11-23 — самый старый просроченный).
-- **Перенесено:** Weekly Review — сегодня, 20 мин, после MAX (четвёртый перенос, дальше не двигать); 504 по `proxy_read_timeout` (`HELL-9`) — после прокси, если останется время.
+
+**Отложено, не отменено** (следующий учебный день — Пн 2026-11-30, consolidation):
+- стенд `HELL-6`, шаг 1 — статика: `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `nginx -t`, `curl -I localhost:8080/` → 200.
+- шаг 2 — бэк в compose: сервис `app` (`build: ./app/backend`, без `ports:`), `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON.
+- 504 по `proxy_read_timeout` (`HELL-9`); повтор [[DevOps/Diagnostics/2026-11-06]]; Weekly Review.
 
 > [!note] Контекст — 2026-11-26
 > - Четверг; текущий этап Roadmap — 2 «Сеть» (ревизия 2026-11-26). Хвост этапа 1 (Д5–Д8) переехал в «Парковку» Roadmap — в план дня не берётся.
 > - Стенд не запускался с 2026-11-20: `nginx.conf` пуст (0 байт). Вечером 2026-11-25 бэк доведён: `golang:alpine3.24` → `scratch` (12 МБ), `ENTRYPOINT ["/bin/server"]`, `Run("0.0.0.0:8080")`, README со сборкой — застейджено, не закоммичено.
 > - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` в Triage.
 
-> [!note] План дня — черновик
-> - 07:10–07:20 — чтение: nginx.org, `ngx_http_proxy_module` → `proxy_pass` (Description: URI и завершающий слэш), 10 мин (`devops-tutor`)
-> - 07:20–08:20 — практика: статика — `nginx/nginx.conf`, `compose up -d client`, `nginx -t`, `curl -I localhost:8080/` → 200, 60 мин (`devops`)
-> - 08:20–09:30 — практика: бэк в compose — сервис `app`, `location /api/`, `curl localhost:8080/api/tanks` → 200 JSON, 70 мин (`devops`)
-> - 09:30–09:45 — повтор: [[DevOps/Diagnostics/2026-11-06]] — Linux internals: namespaces, systemd, overlayfs, 5 вопросов, 15 мин (`devops-tutor`)
-> - 20:30–21:00 — Weekly Review (20 мин) + закрытие: отчёт (`devops`)
-> Live-слот не ставим: Go в «Заморозке». Итого 2 ч 55 мин (4 блока + закрытие).
-> Статус: черновик. Подтверди или поправь в сессии `AgentStuff/DevOps/harness/run.sh open`.
+> [!note] План дня — отдых
+> - 20–30 мин — Poulton «Docker Deep Dive»: раздел по выбору; вопросы — только по прочитанному.
+> - Опционально — один пример из `Practice/Docker_Paulton/ddd-book`.
+> - Вечер, 5 мин — строка в «Отчётах» + [[DevOps/Learning Log|Learning Log]] (регистрация свободного слота: что делал, чем это про этап, что осталось).
+> Стенд, повтор и Weekly Review перенесены на Пн 2026-11-30. Блок «черновик» с часовой сеткой снят: день не по сетке.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
