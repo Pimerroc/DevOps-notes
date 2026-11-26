@@ -193,13 +193,13 @@ Running as unit: cghigh.service; invocation ID: 68e6532295e94dcab61d160f4bda1690
              ├─35450 stress-ng-vm "" "" "" "" "" .
              └─35451 stress-ng-vm "" "" "" "" "" .
 
-Nov 14 18:03:17 Pimerroc systemd[1]: Started [systemd-run] /usr/bin/st>
-Nov 14 18:03:17 Pimerroc stress-ng[35442]: invoked with '/usr/bin/stre>
-Nov 14 18:03:17 Pimerroc stress-ng[35442]: system: 'Pimerroc' Linux 7.>
-Nov 14 18:03:17 Pimerroc stress-ng[35442]: stress-ng: info:  [35442] s>
-Nov 14 18:03:17 Pimerroc stress-ng[35442]: memory (MB): total 15822.29>
-Nov 14 18:03:17 Pimerroc stress-ng[35442]: stress-ng: info:  [35442] d>
-Nov 14 18:03:17 Pimerroc stress-ng[35450]: stress-ng: info:  [35450] v>
+Nov 14 18:03:17 myhost systemd[1]: Started [systemd-run] /usr/bin/st>
+Nov 14 18:03:17 myhost stress-ng[35442]: invoked with '/usr/bin/stre>
+Nov 14 18:03:17 myhost stress-ng[35442]: system: 'myhost' Linux 7.>
+Nov 14 18:03:17 myhost stress-ng[35442]: stress-ng: info:  [35442] s>
+Nov 14 18:03:17 myhost stress-ng[35442]: memory (MB): total 15822.29>
+Nov 14 18:03:17 myhost stress-ng[35442]: stress-ng: info:  [35442] d>
+Nov 14 18:03:17 myhost stress-ng[35450]: stress-ng: info:  [35450] v>
 ❯ cat /sys/fs/cgroup/system.slice/cghigh.service/memory.events
 ─────┬─────────────────────────────────────────────────────────────────
      │ File: /sys/fs/cgroup/system.slice/cghigh.service/memory.even
@@ -224,24 +224,24 @@ Running as unit: cgoom.service; invocation ID: a985a5499a734affb41cf240d9b5a868
 ❯ systemctl status cgoom
 Unit cgoom.service could not be found.
 ❯ journalctl -r | head -n 400 | grep -i "OOM"
-Pimerroc systemd[1]: cgoom.service: Failed with result 'oom-kill'.
+myhost systemd[1]: cgoom.service: Failed with result 'oom-kill'.
 ❯ journalctl -u cgoom | tail -n 20
-Pimerroc systemd[1]: Started [systemd-run] /usr/bin/stress-ng --vm 1 --vm-bytes 200M --timeout 60s.
-Pimerroc stress-ng[39601]: invoked with '/usr/bin/stress-ng --vm 1 --vm-bytes 200M --timeout 60s' by user 0 'root'
-Pimerroc stress-ng[39601]: system: 'Pimerroc' Linux 7.3.4-arch1-1 #1 SMP PREEMPT_DYNAMIC Wed, 11 Nov 2026 19:02:39 +0000 x86_64
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] setting to a 1 min run per stressor
-Pimerroc stress-ng[39601]: memory (MB): total 15822.29, free 617.88, shared 179.20, buffer 2.57, swap 4096.00, free swap 4096.00
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] dispatching hogs: 1 vm
-Pimerroc stress-ng[39605]: stress-ng: info:  [39605] vm: using 200MB per stressor instance (total 200MB of 617.87MB available memory)
-Pimerroc systemd[1]: cgoom.service: The kernel OOM killer killed some processes in this unit.
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] stopping 1 stressors
-Pimerroc stress-ng[39605]: memory (MB): total 15822.29, free 622.84, shared 179.39, buffer 2.57, swap 4096.00, free swap 4096.00
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] skipped: 0
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] passed: 1: vm (1)
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] failed: 0
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] metrics untrustworthy: 0
-Pimerroc stress-ng[39601]: stress-ng: info:  [39601] successful run completed in 0 secs
-Pimerroc systemd[1]: cgoom.service: Failed with result 'oom-kill'.
+myhost systemd[1]: Started [systemd-run] /usr/bin/stress-ng --vm 1 --vm-bytes 200M --timeout 60s.
+myhost stress-ng[39601]: invoked with '/usr/bin/stress-ng --vm 1 --vm-bytes 200M --timeout 60s' by user 0 'root'
+myhost stress-ng[39601]: system: 'myhost' Linux 7.3.4-arch1-1 #1 SMP PREEMPT_DYNAMIC Wed, 11 Nov 2026 19:02:39 +0000 x86_64
+myhost stress-ng[39601]: stress-ng: info:  [39601] setting to a 1 min run per stressor
+myhost stress-ng[39601]: memory (MB): total 15822.29, free 617.88, shared 179.20, buffer 2.57, swap 4096.00, free swap 4096.00
+myhost stress-ng[39601]: stress-ng: info:  [39601] dispatching hogs: 1 vm
+myhost stress-ng[39605]: stress-ng: info:  [39605] vm: using 200MB per stressor instance (total 200MB of 617.87MB available memory)
+myhost systemd[1]: cgoom.service: The kernel OOM killer killed some processes in this unit.
+myhost stress-ng[39601]: stress-ng: info:  [39601] stopping 1 stressors
+myhost stress-ng[39605]: memory (MB): total 15822.29, free 622.84, shared 179.39, buffer 2.57, swap 4096.00, free swap 4096.00
+myhost stress-ng[39601]: stress-ng: info:  [39601] skipped: 0
+myhost stress-ng[39601]: stress-ng: info:  [39601] passed: 1: vm (1)
+myhost stress-ng[39601]: stress-ng: info:  [39601] failed: 0
+myhost stress-ng[39601]: stress-ng: info:  [39601] metrics untrustworthy: 0
+myhost stress-ng[39601]: stress-ng: info:  [39601] successful run completed in 0 secs
+myhost systemd[1]: cgoom.service: Failed with result 'oom-kill'.
 ❯ cat /sys/fs/cgroup/system.slice/cgoom.service/memory.events 2>/dev/null || echo "дир уже исчезла"
 дир уже исчезла
 ```
@@ -258,8 +258,8 @@ Main processes terminated with: code=exited, status=0/SUCCESS
                Service runtime: 100ms
              CPU time consumed: 29ms
                    Memory peak: 2M (swap: 0B)
-Nov 19 13:14:20 Pimerroc dd[99044]: 26214400 bytes (26 MB, 25 MiB) copied, 0.0766773 s, 342 MB/s
-Nov 19 13:14:20 Pimerroc systemd[1]: cgio-b.service: Deactivated successfully.
+Nov 19 13:14:20 myhost dd[99044]: 26214400 bytes (26 MB, 25 MiB) copied, 0.0766773 s, 342 MB/s
+Nov 19 13:14:20 myhost systemd[1]: cgio-b.service: Deactivated successfully.
 ```
 Реальное время без ограничений 0.0766773s, чтобы прочитать блоки по 64Кб в количестве 400 (тоесть 25 Mб, но надо учитывать, что еще есть и системные прерывания и другие процессы)
 Запуск с ограничением в 50 IOPS: 
@@ -280,10 +280,10 @@ Running as unit: cgio2.service; invocation ID: a3f4bfc3f100451f9470164d99a98638
 ─────┼───────────────────────────────────────────────────────────────────────────
    1 │ 8:0 rbytes=0 wbytes=327680 rios=0 wios=5 dbytes=0 dios=0
 ─────┴───────────────────────────────────────────────────────────────────────────
-Nov 19 13:15:05 Pimerroc systemd[1]: Started [systemd-run] /usr/bin/dd if=/dev/zero of=/var/tmp/cgio.bin bs=64k count=400 oflag=direct.
+Nov 19 13:15:05 myhost systemd[1]: Started [systemd-run] /usr/bin/dd if=/dev/zero of=/var/tmp/cgio.bin bs=64k count=400 oflag=direct.
 sudo journalctl -u cgio2 -n 2 --no-pager
-Nov 19 13:15:13 Pimerroc dd[99195]: 26214400 bytes (26 MB, 25 MiB) copied, 7.88286 s, 3.3 MB/s
-Nov 19 13:15:13 Pimerroc systemd[1]: cgio2.service: Deactivated successfully.
+Nov 19 13:15:13 myhost dd[99195]: 26214400 bytes (26 MB, 25 MiB) copied, 7.88286 s, 3.3 MB/s
+Nov 19 13:15:13 myhost systemd[1]: cgio2.service: Deactivated successfully.
 ```
 - Почему устройство 8:0, а не 8:2, хотя файл лежит на sda2?
 - Почему 400 записей по 64k — это 400 IO, а не больше?

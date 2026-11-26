@@ -11,7 +11,7 @@
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
 
-## Jira (pimerroc.atlassian.net)
+## Jira (<site>.atlassian.net)
 
 - Карта интерфейса и пространств: [[DevOps/Notes/Tools/Jira]] — HELL (service_desk, team-managed), KAN (software), SAM1 (демо)
 - Change-цикл: approval-гейт на Review снят; `transitionJsmRequest` для team-managed не работает (HTTP 500) — переходы только через `transitionJiraIssue`
@@ -23,4 +23,5 @@
 
 - Формат заметки — карточка (Источники/Воспроизведение/Вопросы/Разбор/[!check]); пересказ теории не пишем; ссылки URL — только `[!check]` и `## Источники`
 - Board — только учебный контур: digradation и harness туда не попадают
+- Личное расписание занятий — только в `AgentStuff/DevOps/private/` (вне git). В заметках, Board и отчётах его содержимое не цитируется: ни курсы, ни время пар, ни аудитории. В публичных файлах допустимы только производные оценки нагрузки («2–3 ч в день с парами»)
 - Повторный факт — сначала `rg` на дубль, потом запись

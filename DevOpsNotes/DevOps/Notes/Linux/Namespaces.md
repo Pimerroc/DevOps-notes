@@ -25,10 +25,10 @@ Namespaces - нужны для того, чтобы ограничивать в�
 - [Mount namespaces](http://lwn.net/2001/0301/a/namespaces.php3) (CLONE_NEWNS, Linux 2.4.19) isolate the set of filesystem mount points seen by a group of processes. Он просто берет и изолирует видимость точек монтирования для разных процессов, тоесть для одного процесса файловая иерархия может выглядеть абсолютно различно тому что видит другой
 ```bash
 ❯ unshare --user --map-root-user --mount --fork bash
-[root@Pimerroc ~]# mkdir /tmp/new_tmp
-[root@Pimerroc ~]# mount -t tmpfs tmpfs /tmp/new_tmp/
-[root@Pimerroc ~]# mount
-[root@Pimerroc ~]# mount | grep new
+[root@myhost ~]# mkdir /tmp/new_tmp
+[root@myhost ~]# mount -t tmpfs tmpfs /tmp/new_tmp/
+[root@myhost ~]# mount
+[root@myhost ~]# mount | grep new
 tmpfs on /tmp/new_tmp type tmpfs (rw,relatime,uid=1000,gid=1000,inode64,huge=advise)
 # Снаружи
 ❯ mount | grep new  # ничего
@@ -36,25 +36,25 @@ tmpfs on /tmp/new_tmp type tmpfs (rw,relatime,uid=1000,gid=1000,inode64,huge=adv
 - [UTS namespaces](https://lwn.net/Articles/179345/) (CLONE_NEWUTS, Linux 2.6.19) isolate two system identifiers—nodename and domainname—returned by the [uname()](http://man7.org/linux/man-pages/man2/uname.2.html) system call; the names are set using the sethostname() and setdomainname() system calls. По сути вещь для контейнеров, которая позволяет разным контейнерам меня их доменное имя, а также NIS (Network Information Service) domain
 ```bash
 ❯ unshare --user --map-root-user --uts --fork bash
-[root@Pimerroc ~]# python3 -c 'import socket; socket.sethostname("ns1"); print(socket.gethostname())'
+[root@myhost ~]# python3 -c 'import socket; socket.sethostname("ns1"); print(socket.gethostname())'
 ns1
-[root@Pimerroc ~]# uname -n
+[root@myhost ~]# uname -n
 ns1
 # Через hostname, но потребуется утилита inetutils (arch)
-[root@Pimerroc ~]# hostname bro-bachu
-[root@Pimerroc ~]# hostname
+[root@myhost ~]# hostname bro-bachu
+[root@myhost ~]# hostname
 bro-bachu
 ```
 - [IPC namespaces](https://lwn.net/Articles/187274/) (CLONE_NEWIPC, Linux 2.6.19) isolate certain interprocess communication (IPC) resources, namely, [System V IPC](http://www.kernel.org/doc/man-pages/online/pages/man7/svipc.7.html) objects and (since Linux 2.6.30) [POSIX message queues](http://www.kernel.org/doc/man-pages/online/pages/man7/mq_overview.7.html). Пока не совсем понимаю, что это такое (просто ограничивает межпроцессорную коммуникацию (ну я так себе это представляю)). Понять бы что это такое...
 ```bash
-[root@Pimerroc ~]# ipcs -q
+[root@myhost ~]# ipcs -q
 
 ------ Message Queues --------
 key        msqid      owner      perms      used-bytes   messages
 
-[root@Pimerroc ~]# ipcmk -Q
+[root@myhost ~]# ipcmk -Q
 Message queue id: 0
-[root@Pimerroc ~]# ipcs -q
+[root@myhost ~]# ipcs -q
 
 ------ Message Queues --------
 key        msqid      owner      perms      used-bytes   messages

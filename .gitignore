@@ -6,3 +6,7 @@ __pycache__/
 *.pdf
 *.djvu
 
+
+# локальные списки и приватные данные
+AgentStuff/DevOps/harness/.pii-deny
+AgentStuff/DevOps/private/

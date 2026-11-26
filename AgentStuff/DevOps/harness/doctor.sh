@@ -148,6 +148,72 @@ if [[ -r "$BOARD_FILE" ]]; then
   fi
 fi
 
+# 10. Личные данные и секреты в публикуемых файлах.
+#     Репозиторий публичный: проверяется содержимое tracked-файлов, а не только обвязка.
+#     Секреты — fail (утечка ключа), PII — warn (нужно решить: чистить или переносить в локальное).
+PII_DENY_FILE="$HARNESS_ROOT/.pii-deny"
+
+check_pii() {
+  if ! command -v rg >/dev/null 2>&1; then
+    warn "PII-скан: rg не установлен — проверка пропущена"
+    return
+  fi
+
+  # Список файлов: tracked, минус сам сканер и промпт аудитора — в них шаблоны секретов по определению.
+  local -a files=()
+  local f
+  while IFS= read -r -d '' f; do
+    case "$f" in
+      AgentStuff/DevOps/harness/doctor.sh) continue ;;
+      AgentStuff/DevOps/agents/devops-secrets-auditor.md) continue ;;
+    esac
+    files+=("$f")
+  done < <(cd "$VAULT_ROOT" && git ls-files -z 2>/dev/null)
+
+  # Секреты и телефоны — регулярками.
+  local secrets
+  secrets="$(cd "$VAULT_ROOT" && rg -n -H --no-heading -I \
+      -e 'BEGIN [A-Z ]*PRIVATE KEY' \
+      -e '(ghp_|github_pat_|AKIA[0-9A-Z]{16}|xox[baprs]-|sk-[A-Za-z0-9]{20,})' \
+      -e '\+7[ -]?\(?9[0-9]{2}\)?[ -]?[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}' \
+      "${files[@]}" 2>/dev/null | cut -c1-160 | sort -u || true)"
+  if [[ -n "$secrets" ]]; then
+    fail "секреты в публикуемых файлах ($(printf '%s\n' "$secrets" | wc -l | tr -d ' ') строк):"
+    printf '%s\n' "$secrets" | head -10 | sed 's/^/       /'
+  fi
+
+  # Идентификаторы машины и аккаунтов — литералами: hostname + локальный deny-лист.
+  local -a lit=()
+  local hn
+  hn="$(hostname -s 2>/dev/null || true)"
+  [[ -n "$hn" ]] && lit+=("$hn")
+  if [[ -r "$PII_DENY_FILE" ]]; then
+    while IFS= read -r line; do
+      [[ -z "$line" || "$line" == \#* ]] && continue
+      lit+=("$line")
+    done < "$PII_DENY_FILE"
+  else
+    warn "PII-скан: нет $PII_DENY_FILE — проверяется только hostname"
+  fi
+
+  local pii="" t out
+  for t in "${lit[@]:-}"; do
+    [[ -z "$t" ]] && continue
+    out="$(cd "$VAULT_ROOT" && rg -n -H --no-heading -I -F -e "$t" "${files[@]}" 2>/dev/null | cut -c1-160 || true)"
+    [[ -n "$out" ]] && pii+="$out"$'\n'
+  done
+  pii="$(printf '%s' "$pii" | sed '/^[[:space:]]*$/d' | sort -u)"
+
+  if [[ -n "$pii" ]]; then
+    warn "личные данные в публикуемых файлах ($(printf '%s\n' "$pii" | wc -l | tr -d ' ') строк):"
+    printf '%s\n' "$pii" | head -15 | sed 's/^/       /'
+  else
+    ok "PII/секреты: чисто"
+  fi
+}
+
+check_pii
+
 # Итог
 printf '\ndoctor: %d fail, %d warn\n' "$FAIL" "$WARN"
 (( FAIL == 0 ))
