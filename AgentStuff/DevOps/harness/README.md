@@ -33,9 +33,11 @@ AgentStuff/DevOps/harness/
 ├── commit.sh                 # «итоги дня»: stage разрешённых путей + коммит
 ├── doctor.sh                 # сенсор дрифта: пути, units, allowlist, старые ссылки
 ├── vault-lint.sh             # линтер заметок: wikilinks, frontmatter, [!check]
-├── telegram_bot.py           # Telegram: send | morning | serve | set-commands (read-only сводки)
-├── telegram-morning.sh       # run.sh morning → доставка плана в Telegram (05:00)
+├── telegram_bot.py           # Telegram: send | morning | serve | set-commands (read-only сводки, HTML)
+├── telegram-morning.sh       # run.sh morning → missed.py → доставка плана в Telegram (05:00)
+├── missed.py                 # Review Queue + Board «Отложено» + фактчек → DevOps/Missed.md
 ├── notify-telegram.sh        # отправить произвольный текст в личный чат бота
+├── jira_reminder.py          # Jira REST по JQL → Telegram (07:00), квоту автоматизации не тратит
 ├── install.sh                # install | uninstall | --dry-run
 ├── prompts/morning.md        # жёсткий промпт утра
 ├── prompts/evening.md        # жёсткий промпт вечера
@@ -44,6 +46,8 @@ AgentStuff/DevOps/harness/
     ├── devops-ritual-morning.timer   # 07:00, Persistent=true
     ├── devops-ritual-evening.timer   # 21:00, Persistent=true
     ├── devops-telegram-morning.timer # 05:00, Persistent=true (заменяет утренний ритуал)
+    ├── devops-jira-reminder.timer    # 07:00, Persistent=true (Jira → Telegram)
+    ├── devops-jira-reminder.service
     └── telegram-bot.service          # long polling, Restart=on-failure
 ```
 
@@ -139,7 +143,7 @@ rm -f ~/.local/state/devops-ritual/session-id
 
 Личное расписание занятий в репозиторий не входит: оно лежит в `AgentStuff/DevOps/private/schedule.md` (папка в `.gitignore`). Там же — свободные окна под MIN/MAX: правило «MIN — в короткое окно до пар, MAX — в длинное после». Агент читает этот файл локально и не цитирует его содержимое в заметках, Board и отчётах.
 
-Напоминания о плане живут в Jira (automation в проекте `HELL`), а не в локальных таймерах: нужен push на телефон и повтор, если статус не двинулся. Локальный вариант на `notify-send` писался и удалён 2026-11-26 — без телефона он задачу не решает, а дублирует Jira.
+Напоминания о плане: раньше предполагались в Jira Automation (проект `HELL`), но правило расходует квоту JSM (≈90 шагов/мес из 1 250), не умеет «нет движения» и не покрывает тикеты вне `Triage`. Рабочий путь — локальный таймер `devops-jira-reminder.timer` (см. ниже); правило в Jira осталось опцией.
 
 ## Telegram: утренний план и бот
 
@@ -148,7 +152,7 @@ rm -f ~/.local/state/devops-ritual/session-id
 | Что | Как |
 | --- | --- |
 | `devops-telegram-morning.timer` | 05:00 MSK, `Persistent=true`; `telegram-morning.sh` = `run.sh morning` (пишет Board) → `telegram_bot.py morning` (доставка) |
-| `telegram-bot.service` | long polling, `Restart=on-failure`, read-only команды `/plan`, `/sources`, `/review`, `/yesterday`, `/status`, `/live`, `/note` |
+| `telegram-bot.service` | long polling, `Restart=on-failure`; команды `/plan`, `/missed`, `/sources`, `/status`, `/live`, `/note` |
 | Секреты | `AgentStuff/DevOps/private/.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`), каталог в `.gitignore`; в заметки и чат не попадают |
 | Прокси | `Environment=TELEGRAM_PROXY=http://127.0.0.1:2080` в юнитах (Throne, mixed-порт). Прямой доступ к `api.telegram.org` провайдер блокирует: без прокси `urlopen` падает `Network is unreachable` / `RemoteDisconnected` |
 
@@ -160,6 +164,9 @@ rm -f ~/.local/state/devops-ritual/session-id
 4. **Логи** — только journal: `journalctl --user -u telegram-bot.service -n 50`, `journalctl --user -u devops-telegram-morning.service`. `doctor.sh` (проверка 5b) ругается, если бот не `active` или рестартов больше 5.
 5. **Утренний прогон падает — приходит сообщение.** `trap ERR` в `telegram-morning.sh` отправляет короткий текст с кодом выхода, чтобы сбой не был бесшумным, как 2026-11-26.
 6. **Ритуал и бот делят один чат.** Утренний план уходит и от таймера, и по `/plan`; текст собирается из одних и тех же файлов vault.
+7. **Вывод — Telegram HTML, без markdown-файлов.** `telegram_bot.py` собирает короткий текст из Board/Review/Missed и отправляет с `parse_mode=HTML`: `<b>`, `<code>`, ссылки. Никаких служебных приписок («ничего не выдумываем», «утро не коммитит») в сообщениях нет.
+8. **Пропущенное — один файл.** `missed.py` сводит Review Queue (колонка `review_at`), блок Board «Отложено, не отменено» и долги фактчека в `DevOpsNotes/DevOps/Missed.md`; `/missed` отдаёт его сжато. Отдельного `/yesterday` и `/review` нет.
+9. **`/sources` — это запрос в opencode.** Бот запускает `opencode run --agent devops` с темой текущего этапа и присылает ответ; `Sources.md` и списки ссылок не пересылаются.
 
 Установка (юниты — симлинками, `install.sh` управляет только ритуальными):
 
@@ -174,6 +181,50 @@ systemctl --user enable --now devops-telegram-morning.timer telegram-bot.service
 ```
 
 Проверка: `systemctl --user list-timers 'devops-telegram*'`, `journalctl --user -u telegram-bot.service -n 20` (ожидаемо: `serve: proxy=http://127.0.0.1:***` и отсутствие ошибок).
+
+## Jira: напоминания локальным таймером
+
+> [!note] Добавлено агентом — 2026-11-27
+
+`jira_reminder.py` + `devops-jira-reminder.timer` (07:00, `Persistent=true`). Одно сообщение в сутки, три блока:
+
+| Блок | JQL |
+| --- | --- |
+| Просрочено | `project = HELL AND status in (Triage, Implementing) AND duedate < now()` |
+| Срок ≤ 1 дня | `... AND duedate >= now() AND duedate <= 1d` |
+| Нет движения > 2 дней | `project = HELL AND status = Implementing AND updated <= -2d` |
+
+Почему не Jira Automation: правило тратит шаги квоты (1 250/мес на JSM Free, usage-based billing с 2026-12-03), не выражает «нет движения», а `status = Triage` не покрывает `HELL-6` в `Implementing`. Локальный таймер квоту не расходует, считает всё за один вызов и шлёт в тот же Telegram.
+
+Креденшелы — только `AgentStuff/DevOps/private/.env` (каталог в `.gitignore`), скрипт читает их сам, `EnvironmentFile` не нужен:
+
+```
+JIRA_SITE=<site>.atlassian.net
+JIRA_EMAIL=<почта аккаунта>
+JIRA_API_TOKEN=<токен id.atlassian.com → Security → API tokens>
+```
+
+`JIRA_SITE` держим в `.env`, а не в юните: юнит лежит в публичном репозитории.
+
+Установка:
+
+```sh
+cd ~/DevOps_Notes/AgentStuff/DevOps/harness
+ln -sf "$PWD/systemd/devops-jira-reminder.service" ~/.config/systemd/user/
+ln -sf "$PWD/systemd/devops-jira-reminder.timer" ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now devops-jira-reminder.timer
+```
+
+Проверка:
+
+```sh
+python3 jira_reminder.py --dry-run    # текст без отправки
+systemctl --user start devops-jira-reminder.service
+journalctl --user -u devops-jira-reminder.service -n 20
+```
+
+Поведение: без `JIRA_EMAIL`/`JIRA_API_TOKEN` — `пропуск: не задано …`, код 0 (таймер не краснеет); повторный запуск в тот же день — `пропуск: сообщение за … уже отправлено` (`--force` снимает); API — `POST /rest/api/3/search/jql` (старый `/rest/api/3/search` Atlassian выводит из эксплуатации).
 
 ## Ограничения и риски
 

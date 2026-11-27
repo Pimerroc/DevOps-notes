@@ -10,7 +10,7 @@
 - Docker Deep Dive (Poulton): примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика по примерам не начата. С 2026-11-26 — фокус свободного слота, этап 3 «Containers» считается начатым досрочно (статус в [[DevOps/Roadmap|Roadmap]])
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
-- Telegram-пайплайн (`AgentStuff/DevOps/harness/telegram_bot.py`, `telegram-morning.sh`): `devops-telegram-morning.timer` 05:00 (заменяет утренний ритуал) + `telegram-bot.service` (long polling). Требует прокси — Throne на `127.0.0.1:2080`, прямой доступ к `api.telegram.org` блокируется. Токен в `private/.env`, в окружение агента не передаётся
+- Telegram-пайплайн (`AgentStuff/DevOps/harness/telegram_bot.py`, `telegram-morning.sh`): `devops-telegram-morning.timer` 05:00 (заменяет утренний ритуал) + `telegram-bot.service` (long polling). Требует прокси — Throne на `127.0.0.1:2080`, прямой доступ к `api.telegram.org` блокируется. Токен в `private/.env`, в окружение агента не передаётся. Пропущенное сводится в `DevOpsNotes/DevOps/Missed.md` (`missed.py`: Review Queue + Board «Отложено» + фактчек), бот отдаёт его по `/missed`. Рядом — `devops-jira-reminder.timer` 07:00 (`jira_reminder.py`: Jira REST по JQL → Telegram, квоту Automation не тратит)
 
 ## Jira (<site>.atlassian.net)
 

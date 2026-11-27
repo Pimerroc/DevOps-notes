@@ -4,8 +4,8 @@
 # 1) run.sh morning: существующий harness (harness/prompts/morning.md + harness/prompts/plan.md,
 #    ПИШЕТ Board ## Сегодня, создаёт session-state/temp brief, opencode run --auto,
 #    НЕ коммитит, только учебный контур).
-# 2) telegram_bot.py morning: read-only сводка (Board + Review Queue + Fact Check + brief)
-#    + недостатки с прошлых дней + источники; ≤4096/сообщение; ~1 msg/sec.
+# 2) missed.py: Review Queue + Board «Отложено» + фактчек → DevOps/Missed.md.
+# 3) telegram_bot.py morning: короткий план из Board в Telegram (HTML, без md-файлов).
 #
 # Секреты — только из private/.env; не печатать; не писать в репо/заметки.
 # Порядок важен: run.sh запускается ДО чтения .env, чтобы токен не попал
@@ -36,6 +36,9 @@ notify_fail() {
 trap notify_fail ERR
 
 "$SELF_DIR/run.sh" morning
+
+# Единый список пропущенного: Review Queue + Board + фактчек → Missed.md
+python3 "$SELF_DIR/missed.py" || echo "missed.py: не обновился" >&2
 
 if [[ -r "$PRIVATE_DIR/.env" ]]; then
   set -a

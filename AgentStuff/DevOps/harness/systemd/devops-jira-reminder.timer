@@ -1,0 +1,11 @@
+[Unit]
+Description=Jira-напоминание в Telegram в 07:00 (MSK)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+AccuracySec=1s
+Unit=devops-jira-reminder.service
+
+[Install]
+WantedBy=timers.target

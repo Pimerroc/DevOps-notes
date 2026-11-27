@@ -156,6 +156,14 @@ tags: [devops, jira, jsm]
 
 **Позже, если понадобится.** Повтор каждые N минут — не в Jira, а локальным таймером: systemd-юнит дёргает Jira REST по тому же JQL и шлёт push (ntfy/Telegram). Шаги автоматизации не расходуются. Второе правило «нет движения» — `status = Implementing AND updated <= -2d`, метка `stale`.
 
+> [!note] Добавлено агентом — 2026-11-27
+> Локальный вариант собран, пока правило в Jira не создано: `AgentStuff/DevOps/harness/jira_reminder.py` + `devops-jira-reminder.timer` (07:00, `Persistent=true`). Три блока в одном сообщении: просрочено, срок ≤ 1 дня, нет движения > 2 дней; дедупликация по дате (`--force` снимает), `--dry-run` показывает текст без отправки.
+> Креденшелы — `JIRA_SITE`, `JIRA_EMAIL`, `JIRA_API_TOKEN` в `AgentStuff/DevOps/private/.env` (вне git). Токен создаётся в `id.atlassian.com` → Security → API tokens; правилом Jira Automation он не нужен и квоту не тратит.
+> Почему не правило: квота JSM Free (1 250 шагов/мес), отсутствие условия «нет движения», `HELL-6` в `Implementing` под `status = Triage` не попадает.
+> Проверено: юнит установлен и включён, прогон без токена завершается кодом 0 с записью `пропуск: не задано JIRA_EMAIL, JIRA_API_TOKEN` в journal. `[не проверено]` — живой вызов Jira REST и доставка в Telegram: токена пока нет.
+
+**Какой путь выбрать.** Правило в Jira — если нужен push через приложение Atlassian и не жалко шагов квоты. Локальный таймер — если нужны условия, которых нет в JQL-триггере (`updated <= -2d`), и сообщение в Telegram рядом с утренним планом.
+
 ## Вопросы
 
 1. Чем request type отличается от work type в team-managed JSM?
