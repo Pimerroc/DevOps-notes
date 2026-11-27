@@ -33,13 +33,18 @@ AgentStuff/DevOps/harness/
 ├── commit.sh                 # «итоги дня»: stage разрешённых путей + коммит
 ├── doctor.sh                 # сенсор дрифта: пути, units, allowlist, старые ссылки
 ├── vault-lint.sh             # линтер заметок: wikilinks, frontmatter, [!check]
+├── telegram_bot.py           # Telegram: send | morning | serve | set-commands (read-only сводки)
+├── telegram-morning.sh       # run.sh morning → доставка плана в Telegram (05:00)
+├── notify-telegram.sh        # отправить произвольный текст в личный чат бота
 ├── install.sh                # install | uninstall | --dry-run
 ├── prompts/morning.md        # жёсткий промпт утра
 ├── prompts/evening.md        # жёсткий промпт вечера
 └── systemd/
     ├── devops-ritual@.service
     ├── devops-ritual-morning.timer   # 07:00, Persistent=true
-    └── devops-ritual-evening.timer   # 21:00, Persistent=true
+    ├── devops-ritual-evening.timer   # 21:00, Persistent=true
+    ├── devops-telegram-morning.timer # 05:00, Persistent=true (заменяет утренний ритуал)
+    └── telegram-bot.service          # long polling, Restart=on-failure
 ```
 
 Состояние (не в git):
@@ -135,6 +140,40 @@ rm -f ~/.local/state/devops-ritual/session-id
 Личное расписание занятий в репозиторий не входит: оно лежит в `AgentStuff/DevOps/private/schedule.md` (папка в `.gitignore`). Там же — свободные окна под MIN/MAX: правило «MIN — в короткое окно до пар, MAX — в длинное после». Агент читает этот файл локально и не цитирует его содержимое в заметках, Board и отчётах.
 
 Напоминания о плане живут в Jira (automation в проекте `HELL`), а не в локальных таймерах: нужен push на телефон и повтор, если статус не двинулся. Локальный вариант на `notify-send` писался и удалён 2026-11-26 — без телефона он задачу не решает, а дублирует Jira.
+
+## Telegram: утренний план и бот
+
+> [!note] Добавлено агентом — 2026-11-27
+
+| Что | Как |
+| --- | --- |
+| `devops-telegram-morning.timer` | 05:00 MSK, `Persistent=true`; `telegram-morning.sh` = `run.sh morning` (пишет Board) → `telegram_bot.py morning` (доставка) |
+| `telegram-bot.service` | long polling, `Restart=on-failure`, read-only команды `/plan`, `/sources`, `/review`, `/yesterday`, `/status`, `/live`, `/note` |
+| Секреты | `AgentStuff/DevOps/private/.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`), каталог в `.gitignore`; в заметки и чат не попадают |
+| Прокси | `Environment=TELEGRAM_PROXY=http://127.0.0.1:2080` в юнитах (Throne, mixed-порт). Прямой доступ к `api.telegram.org` провайдер блокирует: без прокси `urlopen` падает `Network is unreachable` / `RemoteDisconnected` |
+
+Правила эксплуатации:
+
+1. **Токен не попадает в окружение агента.** `devops-telegram-morning.service` не использует `EnvironmentFile`: скрипт запускает `run.sh` (то есть `opencode run`) до чтения `.env`. Порядок в `telegram-morning.sh` менять нельзя.
+2. **Прокси обязателен и должен быть поднят.** Throne не работает → `getUpdates` ретраится с backoff и пишет в journal; сообщения не доставляются.
+3. **Не вызывать `getUpdates` руками (curl/скрипт), пока `telegram-bot.service` жив**: два потребителя long polling получают `409 Conflict` и сбивают offset.
+4. **Логи** — только journal: `journalctl --user -u telegram-bot.service -n 50`, `journalctl --user -u devops-telegram-morning.service`. `doctor.sh` (проверка 5b) ругается, если бот не `active` или рестартов больше 5.
+5. **Утренний прогон падает — приходит сообщение.** `trap ERR` в `telegram-morning.sh` отправляет короткий текст с кодом выхода, чтобы сбой не был бесшумным, как 2026-11-26.
+6. **Ритуал и бот делят один чат.** Утренний план уходит и от таймера, и по `/plan`; текст собирается из одних и тех же файлов vault.
+
+Установка (юниты — симлинками, `install.sh` управляет только ритуальными):
+
+```sh
+cd ~/DevOps_Notes/AgentStuff/DevOps/harness
+ln -sf "$PWD/systemd/devops-telegram-morning.timer" ~/.config/systemd/user/
+ln -sf "$PWD/systemd/devops-telegram-morning.service" ~/.config/systemd/user/
+ln -sf "$PWD/systemd/telegram-bot.service" ~/.config/systemd/user/
+systemctl --user disable --now devops-ritual-morning.timer   # иначе два утренних прогона
+systemctl --user daemon-reload
+systemctl --user enable --now devops-telegram-morning.timer telegram-bot.service
+```
+
+Проверка: `systemctl --user list-timers 'devops-telegram*'`, `journalctl --user -u telegram-bot.service -n 20` (ожидаемо: `serve: proxy=http://127.0.0.1:***` и отсутствие ошибок).
 
 ## Ограничения и риски
 

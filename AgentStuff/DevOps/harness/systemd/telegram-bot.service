@@ -1,0 +1,22 @@
+[Unit]
+Description=DevOps read-only Telegram bot (v2; long polling; без webhook; НЕ коммитит)
+Documentation=file://%h/DevOps_Notes/AgentStuff/DevOps/harness/README.md
+After=basic.target network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/DevOps_Notes
+Environment=HOME=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=VAULT_ROOT=%h/DevOps_Notes
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Throne (mixed-порт 2080): прямой доступ к api.telegram.org заблокирован провайдером.
+Environment=TELEGRAM_PROXY=http://127.0.0.1:2080
+EnvironmentFile=%h/DevOps_Notes/AgentStuff/DevOps/private/.env
+ExecStart=/usr/bin/python3 %h/DevOps_Notes/AgentStuff/DevOps/harness/telegram_bot.py serve
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

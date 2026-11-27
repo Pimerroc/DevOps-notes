@@ -73,7 +73,15 @@ else
 fi
 
 # 5. Таймеры включены и активны
-for t in devops-ritual-morning.timer devops-ritual-evening.timer; do
+#    Утренний слот может занимать либо ритуал (devops-ritual-morning),
+#    либо telegram-пайплайн (devops-telegram-morning): проверяется тот,
+#    который установлен, иначе doctor вечно ругается на заменённый юнит.
+if [[ -f "$HOME/.config/systemd/user/devops-telegram-morning.timer" ]]; then
+  MORNING_UNIT="devops-telegram-morning.timer"
+else
+  MORNING_UNIT="devops-ritual-morning.timer"
+fi
+for t in "$MORNING_UNIT" devops-ritual-evening.timer; do
   state="$(systemctl --user is-enabled "$t" 2>/dev/null || true)"
   if [[ "$state" == enabled ]]; then
     ok "таймер $t включён"
@@ -81,6 +89,21 @@ for t in devops-ritual-morning.timer devops-ritual-evening.timer; do
     fail "таймер $t не включён (state: ${state:-unknown})"
   fi
 done
+
+# 5b. Постоянный telegram-бот не должен циклически падать:
+#     2026-11-27 он сделал 220 рестартов за 6 часов, и никто не заметил.
+if [[ -f "$HOME/.config/systemd/user/telegram-bot.service" ]]; then
+  st="$(systemctl --user is-active telegram-bot.service 2>/dev/null || true)"
+  restarts="$(systemctl --user show telegram-bot.service -p NRestarts --value 2>/dev/null || true)"
+  [[ "$restarts" =~ ^[0-9]+$ ]] || restarts=0
+  if [[ "$st" != active ]]; then
+    fail "telegram-bot.service не работает (state: ${st:-unknown})"
+  elif (( restarts > 5 )); then
+    warn "telegram-bot.service активен, но рестартов: $restarts — journalctl --user -u telegram-bot.service -n 50"
+  else
+    ok "telegram-bot.service активен (рестартов: $restarts)"
+  fi
+fi
 
 # 6. git status покрыт allowlist
 outside="$(git -C "$VAULT_ROOT" status --porcelain 2>/dev/null \

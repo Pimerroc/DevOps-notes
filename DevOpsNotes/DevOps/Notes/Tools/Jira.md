@@ -131,7 +131,11 @@ tags: [devops, jira, jsm]
 
 **Квота.** Free: 1 250 шагов/мес на JSM-подписку (Jira Free — 150), шаг = каждый исполненный триггер/условие/действие. Один прогон ≈ 3 шага → ≈ 90 в месяц. Для сравнения: `*/10` — ≈ 5 040, вчетверо больше лимита.
 
-**Предусловия.** `Assignee` на тикетах — ты; `Due date` заполнен (`HELL-6`…`HELL-10` сейчас пустые); приложение Atlassian установлено, push включён.
+**Предусловия.** `Assignee` на тикетах — ты; `Due date` заполнен; приложение Atlassian установлено, push включён.
+
+> [!note] Добавлено агентом — 2026-11-27
+> `Due date` проставлены: `HELL-6` → 2026-11-30, `HELL-7` → 2026-12-01, `HELL-8` → 2026-12-02, `HELL-9` → 2026-12-03, `HELL-10` → 2026-12-04 (по порядку зависимостей nginx-стенда).
+> Пока ни одна дата не наступила, правило по JQL честно молчит: на 2026-11-27 запрос `project = HELL AND status = Triage AND duedate <= now()` возвращает 0 тикетов. Первый возможный прогон — 2026-12-01 (`HELL-7`, если он всё ещё в Triage). `HELL-6` в `Implementing` и под это правило не попадает никогда — для него нужно отдельное условие (`status = Implementing`), иначе напоминаний по нему не будет.
 
 **Шаги.**
 
@@ -179,3 +183,10 @@ tags: [devops, jira, jsm]
 > - Источники: [Automation step allowances](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) (JSM/Service Collection Free — 1 250 шагов/мес, Jira Free — 150; usage-based billing с 2026-12-03), [Automation service limits](https://support.atlassian.com/cloud-automation/docs/automation-service-limits/) (5 одновременных правил на Free, предупреждение против интервала 5 минут), [Limitations in team-managed projects](https://support.atlassian.com/cloud-automation/docs/limitations-in-team-managed-projects-for-automation-rules/), [Jira automation triggers](https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/) (Scheduled: фиксированный интервал или cron)
 > - Проверенные команды: `searchJiraIssuesUsingJql(project = HELL ORDER BY key ASC)` — 6 тикетов, `duedate` пуст у всех; арифметика шагов пересчитана от числа прогонов; JQL-формы `duedate < now()` и `now()` для полей Due/Updated — [JQL functions](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) и [JQL operators](https://support.atlassian.com/jira-software-cloud/docs/jql-operators/); относительная дата вида `updated > -1w` — страница service limits
 > - Не проверено: доступность действий «Add comment» / «Edit work item» в team-managed JSM; поведение internal note в автоматизации; push на телефон — приложение не проверялось; правила не создавались; поведение scheduled-триггера с JQL на реальном проекте; точные подписи кнопок в Project settings → Automation; часовой пояс, в котором считается cron; ответ `/rest/api/3/myself` на этом сайте
+
+> [!check] Проверено — `Due date` и матчинг JQL 2026-11-27
+> - Дата: 2026-11-27
+> - Окружение: Jira Cloud / JSM Free, site `<site>.atlassian.net`, MCP Atlassian v2
+> - Источники: `editJiraIssue` (поле `duedate`, формат `YYYY-MM-DD`); JQL-функция `now()` — [JQL functions](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/)
+> - Проверенные команды: `editJiraIssue` по `HELL-6`…`HELL-10` — все пять вернули ok; контрольные запросы `duedate = "2026-11-30"` → `HELL-6`, `"2026-12-01"` → `HELL-7`, `"2026-12-02"` → `HELL-8`, `"2026-12-03"` → `HELL-9`, `"2026-12-04"` → `HELL-10`; `duedate is not EMPTY` → 5 тикетов; `status = Triage AND duedate <= now()` → пусто
+> - Не проверено: создание правила (в MCP нет операций для automation rules — `discover` по «automation rule», «create rule», «jql scheduled» пуст); push на телефон; поведение правила после 2026-12-01

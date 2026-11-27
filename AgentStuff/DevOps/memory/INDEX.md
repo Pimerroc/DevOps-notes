@@ -10,13 +10,14 @@
 - Docker Deep Dive (Poulton): примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика по примерам не начата. С 2026-11-26 — фокус свободного слота, этап 3 «Containers» считается начатым досрочно (статус в [[DevOps/Roadmap|Roadmap]])
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
+- Telegram-пайплайн (`AgentStuff/DevOps/harness/telegram_bot.py`, `telegram-morning.sh`): `devops-telegram-morning.timer` 05:00 (заменяет утренний ритуал) + `telegram-bot.service` (long polling). Требует прокси — Throne на `127.0.0.1:2080`, прямой доступ к `api.telegram.org` блокируется. Токен в `private/.env`, в окружение агента не передаётся
 
 ## Jira (<site>.atlassian.net)
 
 - Карта интерфейса и пространств: [[DevOps/Notes/Tools/Jira]] — HELL (service_desk, team-managed), KAN (software), SAM1 (демо)
 - Change-цикл: approval-гейт на Review снят; `transitionJsmRequest` для team-managed не работает (HTTP 500) — переходы только через `transitionJiraIssue`
 - Опция `Change type` = `Standard` (была `Standart`; customfield_10054/id 10103) — переименована 2026-11-20
-- HELL: остались `HELL-1` (тестовый) и `HELL-6`…`HELL-10` (план nginx); `HELL-2`…`HELL-5` удалены в UI 2026-11-22 — агентское закрытие зачётом не считается
+- HELL: остались `HELL-6`…`HELL-10` (план nginx); `HELL-1`–`HELL-5` удалены в UI; `Due date` проставлены 2026-11-27 (30.11 → 04.12), правило `Triage AND duedate <= now()` до 2026-12-01 матчит 0 тикетов, `HELL-6` в `Implementing` под него не попадает — агентское закрытие зачётом не считается
 - Миграция в company-managed отложена: team-managed хватает; процедура bulk move — в [[DevOps/Notes/Tools/Jira]]
 
 ## Заметки-правила
