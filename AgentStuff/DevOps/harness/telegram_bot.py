@@ -488,6 +488,8 @@ def ask_opencode(topic: str, session_id: str, timeout: int = 600) -> str:
         "run",
         "--format",
         "json",
+        "--model",
+        "opencode/big-pickle",
         "--session",
         session_id,
         "--agent",
