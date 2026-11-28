@@ -7,7 +7,9 @@ telegram_bot.py — Telegram-интерфейс к DevOps vault.
 
 Контракт:
   - бот не пишет в vault и git; единственное исключение — `/sources` запускает
-    отдельную сессию opencode (она может писать по своим правилам, не бот);
+    сессию opencode (она может писать по своим правилам, не бот); ID сессии
+    `/sources` хранится в `~/.local/state/devops-ritual/sources-session-id`,
+    чтобы на free-tier продолжать её, а не создавать новую;
   - `/missed` читает DevOpsNotes/DevOps/Missed.md (его собирает missed.py);
   - секреты — только из private/.env, в лог не попадают;
   - `TELEGRAM_PROXY` — http(s) или socks5 (socks требует PySocks).
@@ -50,6 +52,11 @@ FACT = os.path.join(NOTES, "Fact Check Queue.md")
 NOTES_DIR = os.path.join(NOTES, "Notes")
 LIVE_DIR = os.path.join(VAULT, "DevOpsNotes", "Practice", "livecoding")
 HARNESS = os.path.dirname(os.path.abspath(__file__))
+STATE_DIR = os.path.join(
+    os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+    "devops-ritual",
+)
+SOURCES_SESSION_FILE = os.path.join(STATE_DIR, "sources-session-id")
 
 COMMANDS = [
     {"command": "plan", "description": "План на сегодня"},
@@ -403,9 +410,28 @@ def _agent_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if not k.startswith(("TELEGRAM_", "JIRA_"))}
 
 
-def _session_id() -> str:
-    """Свой ID заранее: его можно отправить в чат до долгого прогона."""
+def _new_session_id() -> str:
+    """Новый ID, если сессии /sources ещё нет."""
     return "ses_tg" + datetime.datetime.now().strftime("%Y%m%d%H%M%S") + secrets.token_hex(2)
+
+
+def _sources_session_id() -> str:
+    """Одна сессия /sources: на free-tier продолжаем её, а не создаём новую."""
+    try:
+        with open(SOURCES_SESSION_FILE, encoding="utf-8") as fh:
+            sid = fh.read().strip()
+    except OSError:
+        sid = ""
+    if sid.startswith("ses"):
+        return sid
+    sid = _new_session_id()
+    try:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(SOURCES_SESSION_FILE, "w", encoding="utf-8") as fh:
+            fh.write(sid + "\n")
+    except OSError:
+        pass
+    return sid
 
 
 def _service_url() -> str:
@@ -495,7 +521,7 @@ def ask_opencode(topic: str, session_id: str, timeout: int = 600) -> str:
         "--agent",
         "devops",
         "--title",
-        "TG: sources %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "TG: sources %s" % datetime.date.today().isoformat(),
         prompt,
     ]
     try:
@@ -520,7 +546,7 @@ def ask_opencode(topic: str, session_id: str, timeout: int = 600) -> str:
 
 def compose_sources_async(chat_id: str) -> None:
     stage = stage_label() or "DevOps"
-    session_id = _session_id()
+    session_id = _sources_session_id()
     link = _session_link(session_id)
     head = "Собираю материал: %s" % stage
     if link:
