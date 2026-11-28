@@ -2,6 +2,7 @@
 Description=OpenCode DevOps ritual (%i)
 Documentation=file://%h/DevOps_Notes/AgentStuff/DevOps/harness/README.md
 After=basic.target
+OnFailure=devops-ritual-notify@%i.service
 
 [Service]
 Type=oneshot

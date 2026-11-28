@@ -1,0 +1,14 @@
+[Unit]
+Description=Telegram: ритуал %i не прошёл
+Documentation=file://%h/DevOps_Notes/AgentStuff/DevOps/harness/README.md
+After=devops-ritual@%i.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/DevOps_Notes
+Environment=HOME=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Throne: прямой доступ к api.telegram.org заблокирован провайдером.
+Environment=TELEGRAM_PROXY=http://127.0.0.1:2080
+ExecStart=%h/DevOps_Notes/AgentStuff/DevOps/harness/ritual-fail.sh %i
+Nice=10

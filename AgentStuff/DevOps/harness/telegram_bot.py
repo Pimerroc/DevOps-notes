@@ -24,6 +24,7 @@ import datetime
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -391,42 +392,151 @@ def compose_status() -> str:
     )
 
 
-def ask_opencode(topic: str, timeout: int = 240) -> str:
-    """Отдельная сессия opencode: ответ по теме, а не дамп Sources.md."""
+class SourcesError(Exception):
+    def __init__(self, message: str, reset: str = ""):
+        super().__init__(message)
+        self.reset = reset
+
+
+def _agent_env() -> dict[str, str]:
+    """Окружение для opencode: без токена бота и Jira-кредов."""
+    return {k: v for k, v in os.environ.items() if not k.startswith(("TELEGRAM_", "JIRA_"))}
+
+
+def _session_id() -> str:
+    """Свой ID заранее: его можно отправить в чат до долгого прогона."""
+    return "ses_tg" + datetime.datetime.now().strftime("%Y%m%d%H%M%S") + secrets.token_hex(2)
+
+
+def _service_url() -> str:
+    try:
+        proc = subprocess.run(
+            ["opencode", "service", "status"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=_agent_env(),
+        )
+    except Exception:
+        return ""
+    for line in (proc.stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith(("http://", "https://")):
+            return line.rstrip("/")
+    return ""
+
+
+def _session_link(session_id: str) -> str:
+    base = _service_url()
+    return "%s/session/%s" % (base, session_id) if base else ""
+
+
+def _session_text(session_id: str) -> str:
+    """Последний текстовый ответ ассистента из сессии (экспорт, не stdout)."""
+    try:
+        proc = subprocess.run(
+            ["opencode", "session", "export", session_id],
+            cwd=VAULT,
+            capture_output=True,
+            text=True,
+            timeout=40,
+            env=_agent_env(),
+        )
+        data = json.loads(proc.stdout or "")
+    except Exception:
+        return ""
+    for msg in reversed(data.get("messages") or []):
+        if msg.get("type") != "assistant":
+            continue
+        for part in reversed(msg.get("content") or []):
+            if part.get("type") == "text":
+                text = (part.get("text") or "").strip()
+                if text:
+                    return text
+    return ""
+
+
+def _limit_reset(raw: str) -> str:
+    """retryAfterMs из JSON-события → «29.11 03:00»."""
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except Exception:
+            continue
+        error = event.get("error") or {}
+        ms = error.get("retryAfterMs")
+        if isinstance(ms, (int, float)) and ms > 0:
+            moment = datetime.datetime.now() + datetime.timedelta(milliseconds=ms)
+            return moment.strftime("%d.%m %H:%M")
+    return ""
+
+
+def ask_opencode(topic: str, session_id: str, timeout: int = 600) -> str:
+    """Отдельная сессия opencode: ответ по теме со ссылками, а не дамп Sources.md."""
     prompt = (
-        "Тема: %s. Ответь кратко для Telegram: 5–7 пунктов по существу — "
-        "ключевые понятия, 2–3 команды или куска конфига с пояснением, одна типовая ошибка. "
-        "Без списка ссылок и без «читай главу N», если номер главы не проверен. "
-        "Всего не больше 15 строк. Только текст ответа, без вступлений."
+        "Тема: %s. Ответь для Telegram: 5–7 пунктов по существу — ключевые понятия, "
+        "2–3 команды или куска конфига с пояснением, одна типовая ошибка. "
+        "Добавь 3–5 ссылок на официальные docs/man с полными URL; только те, которые ты открыл "
+        "и проверил. Без общих каталогов. Всего не больше 20 строк. Только текст ответа."
         % topic
     )
     cmd = [
         "opencode",
         "run",
+        "--format",
+        "json",
+        "--session",
+        session_id,
         "--agent",
         "devops",
         "--title",
-        "TG: sources %s" % datetime.date.today().isoformat(),
+        "TG: sources %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         prompt,
     ]
-    # Токен бота не должен попадать в окружение агента (та же причина, что в telegram-morning.sh).
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("TELEGRAM_", "JIRA_"))}
-    proc = subprocess.run(cmd, cwd=VAULT, capture_output=True, text=True, timeout=timeout, env=env)
-    out = (proc.stdout or "").strip()
-    if not out:
-        raise RuntimeError((proc.stderr or "opencode: пустой ответ").strip()[:300])
-    return out
+    try:
+        proc = subprocess.run(cmd, cwd=VAULT, capture_output=True, text=True, timeout=timeout, env=_agent_env())
+    except subprocess.TimeoutExpired:
+        text = _session_text(session_id)
+        if text:
+            return text
+        raise SourcesError("таймаут %d с" % timeout)
+    raw = "\n".join(x for x in (proc.stdout, proc.stderr) if x)
+    text = _session_text(session_id)
+    if text:
+        return text
+    reset = _limit_reset(raw)
+    if "Free usage limit" in raw or "provider.free-limit" in raw:
+        raise SourcesError("лимит бесплатных моделей", reset)
+    if "Insufficient balance" in raw or "provider.quota" in raw:
+        raise SourcesError("квота провайдера исчерпана", reset)
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.lstrip().startswith("{")]
+    raise SourcesError((lines[-1] if lines else "пустой ответ")[:200])
 
 
 def compose_sources_async(chat_id: str) -> None:
     stage = stage_label() or "DevOps"
+    session_id = _session_id()
+    link = _session_link(session_id)
+    head = "Собираю материал: %s" % stage
+    if link:
+        head += "\nСессия: [открыть](%s)" % link
+    head += "\nПродолжить: `opencode -s %s`" % session_id
     try:
-        send(chat_id, "Собираю материал: %s" % stage)
-        text = ask_opencode(stage)
-        send(chat_id, "**%s**\n%s" % (stage, text))
+        send(chat_id, head)
+        send(chat_id, ask_opencode(stage, session_id))
+    except SourcesError as exc:
+        tail = (" Сброс: %s." % exc.reset) if exc.reset else ""
+        msg = "Не получилось: %s.%s" % (exc, tail)
+        if link:
+            msg += "\nСессия: [открыть](%s)" % link
+        msg += "\n`opencode -s %s`" % session_id
+        send(chat_id, msg)
     except Exception as exc:
         _log("sources: %s: %s" % (type(exc).__name__, exc))
-        send(chat_id, "Не получилось собрать: %s" % str(exc)[:200])
+        send(chat_id, "Не получилось: %s" % str(exc)[:200])
 
 
 # ---------- bot ----------

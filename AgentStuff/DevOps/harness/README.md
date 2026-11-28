@@ -37,6 +37,7 @@ AgentStuff/DevOps/harness/
 ├── telegram-morning.sh       # run.sh morning → missed.py → доставка плана в Telegram (05:00)
 ├── missed.py                 # Review Queue + Board «Отложено» + фактчек → DevOps/Missed.md
 ├── notify-telegram.sh        # отправить произвольный текст в личный чат бота
+├── ritual-fail.sh            # OnFailure: последняя ошибка ритуала → Telegram
 ├── jira_reminder.py          # Jira REST по JQL → Telegram (07:00), квоту автоматизации не тратит
 ├── install.sh                # install | uninstall | --dry-run
 ├── prompts/morning.md        # жёсткий промпт утра
@@ -48,6 +49,7 @@ AgentStuff/DevOps/harness/
     ├── devops-telegram-morning.timer # 05:00, Persistent=true (заменяет утренний ритуал)
     ├── devops-jira-reminder.timer    # 07:00, Persistent=true (Jira → Telegram)
     ├── devops-jira-reminder.service
+    ├── devops-ritual-notify@.service # OnFailure: падение ритуала → Telegram
     └── telegram-bot.service          # long polling, Restart=on-failure
 ```
 
@@ -162,11 +164,12 @@ rm -f ~/.local/state/devops-ritual/session-id
 2. **Прокси обязателен и должен быть поднят.** Throne не работает → `getUpdates` ретраится с backoff и пишет в journal; сообщения не доставляются.
 3. **Не вызывать `getUpdates` руками (curl/скрипт), пока `telegram-bot.service` жив**: два потребителя long polling получают `409 Conflict` и сбивают offset.
 4. **Логи** — только journal: `journalctl --user -u telegram-bot.service -n 50`, `journalctl --user -u devops-telegram-morning.service`. `doctor.sh` (проверка 5b) ругается, если бот не `active` или рестартов больше 5.
-5. **Утренний прогон падает — приходит сообщение.** `trap ERR` в `telegram-morning.sh` отправляет короткий текст с кодом выхода, чтобы сбой не был бесшумным, как 2026-11-26.
+5. **Утренний прогон падает — приходит сообщение.** `trap ERR` в `telegram-morning.sh` отправляет короткий текст с кодом выхода, чтобы сбой не был бесшумным, как 2026-11-26. **Вечерний** — `OnFailure=devops-ritual-notify@%i.service` (`ritual-fail.sh`): последняя ошибка из journal уходит в Telegram.
 6. **Ритуал и бот делят один чат.** Утренний план уходит и от таймера, и по `/plan`; текст собирается из одних и тех же файлов vault.
 7. **Вывод — Telegram HTML, без markdown-файлов.** `telegram_bot.py` собирает короткий текст из Board/Review/Missed и отправляет с `parse_mode=HTML`: `<b>`, `<code>`, ссылки. Никаких служебных приписок («ничего не выдумываем», «утро не коммитит») в сообщениях нет.
 8. **Пропущенное — один файл.** `missed.py` сводит Review Queue (колонка `review_at`), блок Board «Отложено, не отменено» и долги фактчека в `DevOpsNotes/DevOps/Missed.md`; `/missed` отдаёт его сжато. Отдельного `/yesterday` и `/review` нет.
-9. **`/sources` — это запрос в opencode.** Бот запускает `opencode run --agent devops` с темой текущего этапа и присылает ответ; `Sources.md` и списки ссылок не пересылаются.
+9. **`/sources` — запрос в opencode со ссылкой на сессию.** Бот заранее создаёт сессию `ses_tg…`, сразу присылает ссылку `http://127.0.0.1:<port>/session/<id>` и команду `opencode -s <id>`, затем ответ из экспорта сессии. При `provider.free-limit` показывает время сброса, а не молчит.
+10. **Free-tier — одна тяжёлая сессия в сутки.** Утренний ритуал и `/sources` делят дневную квоту; вечерний ритуал может упасть `provider.free-limit`. Падение теперь видно в Telegram. Для двух прогонов нужен платный провайдер (OpenCode Go / Z.AI с балансом).
 
 Установка (юниты — симлинками, `install.sh` управляет только ритуальными):
 
