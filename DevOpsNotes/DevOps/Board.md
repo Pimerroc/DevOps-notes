@@ -25,23 +25,21 @@ tags: [devops, kanban]
 ## Сегодня — 2026-11-29 (Вс, REST: выходной)
 
 > [!note] Добавлено агентом — 2026-11-29
-> Тип дня — **REST** (Roadmap, «Типы дня»): воскресенье — не учебный день vault. MIN/MAX и Go-слот не ставятся; разрешены KodeKloud утром и свободный слот с вечерней регистрацией. Consolidation и Weekly Review — Пн 2026-11-30.
+> Тип дня — **REST**: только свободный слот 20–30 мин и вечерняя строка в Learning Log. MIN/MAX/Go и переносы не ставятся; KodeKloud — в «Отложено» на Пн 2026-11-30.
 
-- [ ] **KodeKloud (утро, 10–20 мин):** одна задача по теме этапа 2 «Сеть» — разобрать, сверить решение, расхождение зафиксировать. — перенос с 2026-11-28: галочки нет.
-- [ ] **Свободный слот (20–30 мин, по желанию):** Poulton, «Docker Deep Dive», гл. 9 «Multi-container apps with Compose» (PDF стр. 124) — перенос с 2026-11-27, регистрации нет. Вечером записать: что прочитал, что попробовал, что осталось.
+- [ ] **Свободный слот (20–30 мин, по желанию):** Poulton, «Docker Deep Dive», гл. 9 «Multi-container apps with Compose» (PDF стр. 124) — что прочитал, что попробовал, что осталось; вечером строка в [[DevOps/Learning Log|Learning Log]].
 - [ ] **Если захочется:** пример `Practice/Docker_Paulton/ddd-book/ai-compose/` (сейчас не запущен) — поднять, разобрать `docker compose ps` / `docker inspect`.
-- [ ] **Go-слот:** — (выходной; Go в «Заморозке»).
 
 **Отложено, не отменено** (следующий учебный день — Пн 2026-11-30, consolidation):
+- KodeKloud: одна задача по теме этапа 2 «Сеть» — перенос с 2026-11-28, галочки нет.
 - стенд `HELL-6`, шаг 1 — статика: `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `nginx -t`, `curl -I localhost:8080/` → 200.
 - шаг 2 — бэк в compose: сервис `app` (`build: ./app/backend`, без `ports:`), `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON.
 - 504 по `proxy_read_timeout` (`HELL-9`); повтор [[DevOps/Diagnostics/2026-11-06]]; Weekly Review.
 
 > [!note] Контекст — 2026-11-29
-> - Воскресенье; текущий этап Roadmap — 2 «Сеть» (ревизия 2026-11-26). Выходные — вне vault-трека: этап и Go не ставятся.
-> - Стенд не запускался с 2026-11-20: `nginx.conf` — 0 байт. Бэк закоммичен 2026-11-26 (`074eac98`); контейнеры `ai-compose` не запущены.
-> - Review Queue: просроченные карточки с `review_at` 2026-11-23 повтора не дождались — разбор на Пн.
-> - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` в Triage, `Due date` 30.11 → 04.12.
+> - Воскресенье, REST. Этап 2 «Сеть»; стенд `HELL-6`, повтор Diagnostics и Weekly Review — Пн 2026-11-30.
+> - Review Queue: 13 просроченных повторов — разбор на Пн.
+> - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` — Triage, `Due date` 30.11 → 04.12.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 

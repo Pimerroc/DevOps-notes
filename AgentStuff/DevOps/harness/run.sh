@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh — единая точка запуска ритуала OpenCode (утро/вечер) в одной сессии.
+# run.sh — единая точка запуска ритуала OpenCode (утро/вечер) в сессии дня.
 #
 # Использование:
 #   run.sh init [--dry-run]          # создать ритуальную сессию и запомнить её id
@@ -10,8 +10,9 @@
 #   run.sh id                        # напечатать id сессии
 #   run.sh log                       # журнал последних прогонов (journalctl)
 #
-# Одна сессия: id лежит в $XDG_STATE_HOME/devops-ritual/session-id
-# (по умолчанию ~/.local/state/devops-ritual/session-id).
+# Сессия на день: id — в $XDG_STATE_HOME/devops-ritual/session-id,
+# дата — в session-date (по умолчанию ~/.local/state/devops-ritual/).
+# Утро и вечер делят сессию дня; на новый день создаётся новая.
 
 set -euo pipefail
 
@@ -21,12 +22,13 @@ source "$SELF_DIR/config.env"
 ROOT="$VAULT_ROOT"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/devops-ritual"
 SID_FILE="$STATE_DIR/session-id"
+SID_DATE_FILE="$STATE_DIR/session-date"
 TMP_DIR="${TMPDIR:-/tmp}/opencode/devops-ritual"
 AGENT="${RITUAL_AGENT:-devops}"
 LOG_LINES="${RITUAL_LOG_LINES:-60}"
 
 usage() {
-  sed -n '2,14p' "$0"
+  sed -n '2,15p' "$0"
 }
 
 MODE=""
@@ -52,6 +54,20 @@ if [[ -z "$MODE" ]]; then
   exit 2
 fi
 
+TODAY="$(date +%F)"
+
+# Один ритуал за раз: утро и вечер не должны одновременно писать Board.
+# Ждём до RITUAL_LOCK_WAIT секунд (по умолчанию 15 мин), затем падаем с кодом 75,
+# чтобы OnFailure/Telegram сообщили о пропуске, а не отправили чужой план.
+if [[ "$MODE" == morning || "$MODE" == evening ]]; then
+  mkdir -p "$STATE_DIR"
+  exec 9>"$STATE_DIR/ritual.lock"
+  if ! flock -w "${RITUAL_LOCK_WAIT:-900}" 9; then
+    echo "run.sh: другой ритуал держит lock дольше ${RITUAL_LOCK_WAIT:-900}s — пропускаю $MODE" >&2
+    exit 75
+  fi
+fi
+
 create_session() {
   local resp sid payload
   if (( DRY )); then
@@ -59,13 +75,13 @@ create_session() {
     return 0
   fi
   mkdir -p "$STATE_DIR"
-  payload="$(printf '{"title":"DevOps ритуал — утро и вечер","location":{"directory":"%s"}}' "$ROOT")"
+  payload="$(printf '{"title":"DevOps ритуал — %s","location":{"directory":"%s"}}' "$TODAY" "$ROOT")"
   resp="$(opencode api post /api/session -d "$payload")"
   sid="$(printf '%s' "$resp" | grep -o '"id":"ses_[A-Za-z0-9]*"' | head -1 | grep -o 'ses_[A-Za-z0-9]*' || true)"
   if [[ -z "$sid" ]]; then
     echo "run.sh: не удалось создать сессию, ответ API:" >&2
     printf '%s\n' "$resp" >&2
-    exit 1
+    return 1
   fi
   printf '%s\n' "$sid" > "$SID_FILE"
   echo "создана сессия: $sid"
@@ -77,7 +93,10 @@ session_alive() {
 }
 
 if [[ "$MODE" == init ]]; then
-  create_session
+  create_session || exit 1
+  if (( ! DRY )); then
+    printf '%s\n' "$TODAY" > "$SID_DATE_FILE"
+  fi
   exit 0
 fi
 
@@ -98,15 +117,34 @@ if [[ "$MODE" == log ]]; then
     -n "$LOG_LINES" --no-pager
 fi
 
+# Сессия ритуала — на день: иначе 700+ сообщений тянут старый контекст.
+# Если free-tier не даёт создать новую сессию — продолжаем текущую, но пишем
+# предупреждение: ритуал важнее ротации.
+if [[ "$MODE" == morning || "$MODE" == evening ]]; then
+  if [[ ! -s "$SID_FILE" || ! -s "$SID_DATE_FILE" || "$(tr -d '[:space:]' < "$SID_DATE_FILE")" != "$TODAY" ]]; then
+    if (( DRY )); then
+      echo "dry-run: сессия за $TODAY будет создана"
+    elif create_session; then
+      printf '%s\n' "$TODAY" > "$SID_DATE_FILE"
+    elif [[ -s "$SID_FILE" ]] && session_alive "$(tr -d '[:space:]' < "$SID_FILE")"; then
+      echo "run.sh: новая сессия не создана (free-tier?) — продолжаю $(tr -d '[:space:]' < "$SID_FILE")" >&2
+      printf '%s\n' "$TODAY" > "$SID_DATE_FILE"
+    else
+      echo "run.sh: сессию создать не удалось и текущей нет — прерываю $MODE" >&2
+      exit 1
+    fi
+  fi
+fi
+
 if [[ -s "$SID_FILE" ]]; then
   SID="$(tr -d '[:space:]' < "$SID_FILE")"
   if ! session_alive "$SID"; then
     echo "run.sh: сессия $SID недоступна — создаю новую" >&2
-    create_session
+    create_session || exit 1
     SID="$(tr -d '[:space:]' < "$SID_FILE")"
   fi
 else
-  create_session
+  create_session || exit 1
   SID="$(tr -d '[:space:]' < "$SID_FILE")"
 fi
 

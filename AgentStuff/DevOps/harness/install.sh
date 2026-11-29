@@ -15,7 +15,9 @@ SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="$SELF_DIR/systemd"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 UNITS=(devops-ritual@.service devops-ritual-morning.timer devops-ritual-evening.timer)
-TIMERS=(devops-ritual-morning.timer devops-ritual-evening.timer)
+# Утренний слот занимает devops-telegram-morning.timer (05:00). Legacy-таймер
+# devops-ritual-morning ставится, но не включается: иначе второй прогон в 07:00.
+TIMERS=(devops-ritual-evening.timer)
 
 DRY=0
 ACTION=install

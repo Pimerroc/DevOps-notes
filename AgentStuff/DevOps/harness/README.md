@@ -12,14 +12,15 @@ tags: [devops, opencode, systemd, automation]
 
 # Harness: ритуалы утро/вечер в OpenCode
 
-> [!summary] Заменяет ZCode automations на systemd user timers + `opencode run` в одной постоянной сессии. Модель получает детерминированный брифинг из файлов vault, а не догадывается о состоянии.
+> [!summary] Заменяет ZCode automations на systemd user timers + `opencode run` в сессии текущего дня. Модель получает детерминированный брифинг из файлов vault, а не догадывается о состоянии.
 
 ## Зачем
 
 ZCode automations работают только пока запущен десктоп-хост. OpenCode-вариант:
 
 - работает, пока живёт user systemd (TUI открывать не нужно);
-- одна и та же сессия на утро и вечер — история ритуала не фрагментируется;
+- утро и вечер делят сессию текущего дня; на новый день — новая сессия, чтобы 700+ сообщений не тянули старый контекст;
+- `flock` на `~/.local/state/devops-ritual/ritual.lock`: утро и вечер не пишут Board одновременно;
 - контекст собирается из файлов (`Board`, `Roadmap`, `Review Queue`, `Learning Log`), а не из памяти модели;
 - всё в git: units, промпты, скрипты — воспроизводимо на другой машине.
 
@@ -44,8 +45,8 @@ AgentStuff/DevOps/harness/
 ├── prompts/evening.md        # жёсткий промпт вечера
 └── systemd/
     ├── devops-ritual@.service
-    ├── devops-ritual-morning.timer   # 07:00, Persistent=true
-    ├── devops-ritual-evening.timer   # 21:00, Persistent=true
+    ├── devops-ritual-morning.timer   # 07:00, Persistent=true (legacy)
+    ├── devops-ritual-evening.timer   # 21:00, Persistent=false (пропуск не догоняется)
     ├── devops-telegram-morning.timer # 05:00, Persistent=true (заменяет утренний ритуал)
     ├── devops-jira-reminder.timer    # 07:00, Persistent=true (Jira → Telegram)
     ├── devops-jira-reminder.service
@@ -55,7 +56,8 @@ AgentStuff/DevOps/harness/
 
 Состояние (не в git):
 
-- `~/.local/state/devops-ritual/session-id` — id единственной ритуальной сессии;
+- `~/.local/state/devops-ritual/session-id` — id ритуальной сессии текущего дня;
+- `~/.local/state/devops-ritual/session-date` — дата, к которой привязана сессия (ротация по дате);
 - `/tmp/opencode/devops-ritual/brief-*.md` — последний собранный брифинг.
 
 ## Установка
@@ -91,7 +93,7 @@ opencode run -s "$(./run.sh id)" "вопрос"     # добавить одно 
 Сессия — обычная: в TUI видно весь транскрипт, включая брифинг, диффы правок и ответы. Права там обычные (`ask`), `--auto` действует только на прогон из таймера.
 
 > [!warning] Параллельный доступ
-> Не открывай сессию на редактирование в 07:00 и 21:00 — таймер пишет в ту же сессию. Смотреть можно, но два одновременных клиента на одной сессии дают гонку.
+> Не открывай сессию на редактирование в 05:00 и 21:00 — таймер пишет в ту же сессию дня. Смотреть можно, но два одновременных клиента на одной сессии дают гонку.
 
 ## Коммиты
 
@@ -127,7 +129,7 @@ opencode run -s "$(./run.sh id)" "вопрос"     # добавить одно 
 
 ```sh
 ./install.sh uninstall                 # disable, clean state, удалить units
-rm -f ~/.local/state/devops-ritual/session-id
+rm -f ~/.local/state/devops-ritual/session-id ~/.local/state/devops-ritual/session-date
 ```
 
 `uninstall` идемпотентен: повторный запуск не падает. Порядок важен:
@@ -233,7 +235,9 @@ journalctl --user -u devops-jira-reminder.service -n 20
 
 - **`opencode run --auto` снимает все `ask`**, а не только shell: правку `AGENTS.md` и `.opencode/opencode.jsonc`, чтение `*.env`, `external_directory`. Реально ограничивают только правила `deny` из `.opencode/opencode.jsonc`. Для необслуживаемого прогона это осознанный компромисс; при усилении запретов сначала менять `deny`, потом ждать от `--auto` защиты.
 - `Linger=no`: таймеры идут только при активной user-сессии. Для работы после логаута: `loginctl enable-linger max` (меняет систему, делать осознанно).
-- `Persistent=true` догоняет пропущенный запуск при следующем входе — **в любое время суток**: утренний ритуал может отработать вечером, вечерний — утром.
+- Утренний `Persistent=true` догоняет пропущенный запуск при следующем входе (может отработать позже 05:00). Вечерний — `Persistent=false`: пропущенный вечер не догоняется утром, иначе он пишет план следующего дня. Если вечер пропущен, утренний брифинг видит Board за вчера и помечает «вечерний отчёт не закрыт».
+- Сессия ритуала ротируется по дате (`session-date`): утро создаёт новую, вечер продолжает; старые сессии остаются в `opencode session list`. Если free-tier не даёт создать новую, `run.sh` продолжает текущую и пишет предупреждение — ритуал не падает.
+- `flock` на `ritual.lock`: второй ритуал ждёт до 15 мин (`RITUAL_LOCK_WAIT`), затем падает с кодом 75 — OnFailure/Telegram сообщают, Board не пишется.
 - `RandomizedDelaySec` не используется: для одного домашнего таймера разброс только сдвигает запуск без пользы. `AccuracySec=1s` — старт в пределах секунды от `OnCalendar`.
 - При смене `OnCalendar` у таймера с `Persistent=true` возможен **немедленный догон**: systemd считает, что новое время уже прошло. Если догон не нужен — перед `restart` обновить stamp: `systemctl --user stop <timer> && touch ~/.local/share/systemd/timers/stamp-<timer> && systemctl --user start <timer>`.
 - Сессия намеренно видима в `opencode session list` — это точка входа для ручного продолжения. `--archived` не используется: на существующую сессию он не действует.
@@ -247,7 +251,7 @@ journalctl --user -u devops-jira-reminder.service -n 20
 | | ZCode | harness |
 |---|---|---|
 | Триггер | встроенный cron, нужен запущенный хост | systemd user timer |
-| Сессия | новая задача на запуск (или `target_task_id`) | одна постоянная |
+| Сессия | новая задача на запуск (или `target_task_id`) | сессия дня: утро и вечер вместе |
 | Контекст | промпт + модель сама читает файлы | брифинг + промпт |
 | Логи | внутри приложения | journald |
 | Переносимость | привязано к приложению | git + systemd |
