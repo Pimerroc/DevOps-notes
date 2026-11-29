@@ -41,6 +41,7 @@ tags: [devops, review]
 | [[Practice/Kubernetes/Deployment/docs\|Kubernetes Deployment]] | Deployment: `replicas`, `selector.matchLabels`, `requests`/`limits`, rolling update; манифест не применялся | 2026-11-23 | 1 | pending |
 | [[Квиз 7–8]] | Практика P1–P5: `dig +trace`, `dig +dnssec`, `curl -vI`, `openssl s_client`, HTTP→HTTPS | 2026-11-12 | 2 | done |
 | [[DNS-TLS-ss]] | Лаба DNS/TLS: P4 пересдан 2026-11-18 (trust anchor `depth=2`, `pathlen:0`, hostname mismatch), «Что сломалось» заполнено, лаба `verified: true`; повтор через 14 дней | 2026-12-03 | 2 | done |
+| — | Poulton «Docker Deep Dive» гл. 9 «Multi-container apps with Compose»: опциональный свободный слот REST 2026-11-29 без подтверждения; `Practice/Docker_Paulton/ddd-book/ai-compose/` не запускался | 2026-11-30 | 1 | pending |
 
 > [!note] Добавлено агентом — тримаж 2026-11-16: просроченные интервалы сброшены на 2026-11-23 (дата вскрытия «Заморозки» в Board). Догоняющего повторения нет: интервал начинается заново с даты вскрытия.
 

@@ -12,6 +12,7 @@
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
 - Telegram-пайплайн (`AgentStuff/DevOps/harness/telegram_bot.py`, `telegram-morning.sh`): `devops-telegram-morning.timer` 05:00 (заменяет утренний ритуал) + `telegram-bot.service` (long polling). Требует прокси — Throne на `127.0.0.1:2080`, прямой доступ к `api.telegram.org` блокируется. Токен в `private/.env`, в окружение агента не передаётся. Пропущенное сводится в `DevOpsNotes/DevOps/Missed.md` (`missed.py`: Review Queue + Board «Отложено» + фактчек), бот отдаёт его по `/missed`. Рядом — `devops-jira-reminder.timer` 07:00 (`jira_reminder.py`: Jira REST по JQL → Telegram, квоту Automation не тратит)
 - Ритуал: `telegram-morning.sh` (05:00) вызывает `run.sh morning`, `devops-ritual-evening.timer` (21:00) — `run.sh evening`; оба юнита `Persistent=true` — после простоя догон срабатывает при старте, и утро с вечером могут прийти в один ход одной сессии (2026-11-29 06:20: догон вечера 11-28 + утро 11-29)
+- Ритуал после фикса 2026-11-29 (`8895db84`): `devops-ritual-evening.timer` `Persistent=false`, `devops-telegram-morning.timer` `Persistent=true`; `flock` в `run.sh` (утро/вечер не пишут Board одновременно); ротация ритуальной сессии по дате `session-date`. Строка выше описывает состояние до фикса (не переписана)
 
 ## Jira (<site>.atlassian.net)
 
