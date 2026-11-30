@@ -237,6 +237,13 @@ check_pii() {
 
 check_pii
 
+# 11. Модель ритуала: задана в config.env и реально передаётся в opencode run
+if [[ -n "${RITUAL_MODEL:-}" ]] && grep -q -- '--model "$RITUAL_MODEL"' "$SELF_DIR/run.sh"; then
+  ok "RITUAL_MODEL: $RITUAL_MODEL"
+else
+  fail "RITUAL_MODEL не задан в config.env или run.sh не передаёт --model"
+fi
+
 # Итог
 printf '\ndoctor: %d fail, %d warn\n' "$FAIL" "$WARN"
 (( FAIL == 0 ))

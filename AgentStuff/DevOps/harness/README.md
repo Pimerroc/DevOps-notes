@@ -60,6 +60,8 @@ AgentStuff/DevOps/harness/
 - `~/.local/state/devops-ritual/session-date` — дата, к которой привязана сессия (ротация по дате);
 - `/tmp/opencode/devops-ritual/brief-*.md` — последний собранный брифинг.
 
+Модель ритуала задаётся `RITUAL_MODEL` в `config.env` (по умолчанию `opencode/big-pickle`); `run.sh` передаёт её в `opencode run --model`. Разовая замена без правки файла: `RITUAL_MODEL=opencode/<model> run.sh morning`. `/sources` использует ту же модель, но задаёт её отдельно — в `telegram_bot.py`.
+
 ## Установка
 
 ```sh

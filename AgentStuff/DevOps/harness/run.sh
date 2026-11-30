@@ -194,7 +194,7 @@ if (( ! DRY )); then
 fi
 
 TITLE="DevOps ритуал — $MODE $(date +%F)"
-CMD=(opencode run --agent "$AGENT" --auto --title "$TITLE" -s "$SID" -f "$BRIEF_FILE")
+CMD=(opencode run --model "$RITUAL_MODEL" --agent "$AGENT" --auto --title "$TITLE" -s "$SID" -f "$BRIEF_FILE")
 
 if (( DRY )); then
   printf '%q ' "${CMD[@]}" "$PROMPT"
