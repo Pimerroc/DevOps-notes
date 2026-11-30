@@ -355,6 +355,13 @@ def stage_label() -> str:
     return s
 
 
+def kodekloud_hint() -> str:
+    """KodeKloud — напоминание, не задача: слот, галочка и перенос не ведутся."""
+    stage = stage_label()
+    where = " — %s" % stage if stage else ""
+    return "KodeKloud: 20–30 мин%s. Напоминание, не задача." % where
+
+
 def compose_plan() -> str:
     label = board_day_label() or datetime.date.today().isoformat()
     tasks = board_tasks()
@@ -364,6 +371,7 @@ def compose_plan() -> str:
         parts.append(stage_label())
     parts.append("")
     parts += ["• " + t for t in tasks] or ["Board пуст."]
+    parts += ["", kodekloud_hint()]
     if total:
         parts += ["", "Пропущено: %d → /missed" % total]
     return "\n".join(parts)

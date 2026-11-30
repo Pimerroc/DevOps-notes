@@ -17,7 +17,7 @@
       }
 
       const data = await response.json();
-      document.querySelector("#message").textContent = data.message;
+        document.querySelector("#message").innerHTML = data.map(t => "(" + t.name + ") - power : " + t.power).join(', <br>');
     } catch (error) {
       console.error("Could not load message:", error);
     }

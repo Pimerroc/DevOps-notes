@@ -6,7 +6,7 @@ difficulty: 3
 created: 2026-11-20
 review_at: 2026-12-04
 verified: true
-last_verified: 2026-11-22
+last_verified: 2026-11-30
 tags: [devops, nginx, reverse-proxy, runbook]
 ---
 
@@ -65,6 +65,41 @@ tags: [devops, nginx, reverse-proxy, runbook]
 
 Дефолты по документации: `proxy_connect_timeout 60s`, `proxy_read_timeout 60s`; connect-таймаут «обычно не может превышать 75 секунд». На стенде оба уменьшены — иначе сбой ждать минуту.
 
+### DNS upstream: адрес кэшируется на старте
+
+> [!note] Добавлено агентом — 2026-11-30
+> Случай со стенда `Practice/nginx/` (`HELL-6`), nginx 1.30.7, Docker 29.10.1.
+
+`proxy_pass http://backend:8080/` с литеральным именем резолвится **один раз при загрузке конфига** и держится в памяти воркера. `resolver` на такое имя не влияет — он нужен только для `resolve` в `upstream` или для имён в переменных.
+
+Что произошло: `client` стартовал на 200 мс раньше `backend`, имени `backend` в DNS Docker ещё не было, запрос ушёл во внешний резолвер, тот вернул `198.18.0.46` (диапазон `198.18.0.0/15`, похоже на fake-ip прокси-клиента). nginx стартовал без ошибки и закэшировал чужой адрес:
+
+```text
+[error] upstream prematurely closed connection while reading response header from upstream,
+        request: "GET /api/tanks HTTP/1.1", upstream: "http://198.18.0.46:8080/tanks", host: "localhost:8080"
+```
+
+Симптом отличается от `connection refused`: TCP кто-то принимает (TUN-прокси), но ответа нет. `docker compose restart client` лечит разово, `depends_on` — только порядок старта, но не смену IP.
+
+Рабочая схема:
+
+```nginx
+resolver 127.0.0.11 valid=10s ipv6=off;   # встроенный DNS Docker, http-контекст
+
+upstream api {
+    zone api 64k;
+    server backend:8080 resolve;
+}
+
+server {
+    location /api/ { proxy_pass http://api/; }
+}
+```
+
+Проверено `nginx -t`: `resolver` внутри `server {}` **не виден** блоку `upstream` (`no resolver defined to resolve names at run time`); рабочая зона — верх файла (`http`) или сам `upstream` (с 1.27.3). `127.0.0.11` существует только в netns контейнера, на хосте его никто не слушает.
+
+Проверка: `docker compose exec client getent hosts backend`, `docker compose exec client nginx -t`, `curl -I localhost:8080/api/tanks`.
+
 ### Ловушка официального образа
 
 В `nginx:alpine` файлы логов — симлинки:
@@ -91,8 +126,8 @@ tags: [devops, nginx, reverse-proxy, runbook]
 - Стенд: `DevOpsNotes/Practice/nginx/` — своя пересборка (`HELL-6`); цифры ниже — со старого, уже удалённого агентского стенда
 
 > [!check] Проверено
-> - Дата: 2026-11-22 (сверка), измерения — 2026-11-20
-> - Окружение: Docker 29.10.0, Docker Compose 5.8.0, `nginx:alpine` = nginx/1.31.7, хост Linux
-> - Источники: nginx.org (proxy_connect_timeout, proxy_read_timeout, proxy_pass, error_page, log_format), docs Docker Hub для образа nginx
-> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl` (200/200), `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`
-> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (воспроизведён только connect-таймаут). Артефакты стенда удалены — команды воспроизведения на текущем `Practice/nginx/` не выполнялись; внешний фактчек `devops-verifier` не прогонялся.
+> - Дата: 2026-11-30 (DNS upstream), 2026-11-22 (сверка), измерения 502/504 — 2026-11-20
+> - Окружение: Docker 29.10.1, `nginx:1.30.7` (стенд `Practice/nginx`), `nginx:alpine` 1.31.7 (старый стенд), Docker Compose 5.8.0, хост Linux
+> - Источники: nginx.org (proxy_connect_timeout, proxy_read_timeout, proxy_pass, error_page, log_format; `ngx_http_upstream_module` — `resolve`, `zone`, `resolver` в upstream с 1.27.3), docs Docker Hub для образа nginx
+> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl` (200/200), `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`, `getent hosts backend`, `docker inspect -f '{{.State.StartedAt}}'`
+> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (воспроизведён только connect-таймаут). Принадлежность `198.18.0.46` к fake-ip прокси-клиента — гипотеза, механизм не подтверждён. Внешний фактчек `devops-verifier` не прогонялся (free-tier).

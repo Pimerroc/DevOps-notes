@@ -9,7 +9,6 @@ verified: true
 last_verified: 2026-11-09
 tags: [devops, linux]
 ---
-
 # Namespaces
 
 > [!note] Добавлено агентом

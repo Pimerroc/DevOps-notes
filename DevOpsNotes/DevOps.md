@@ -15,6 +15,9 @@
 - [[DevOps/Sources|Sources]] — официальные источники
 - [[DevOps/Fact Check Queue|Fact Check Queue]] — очередь фактчека
 
+> [!note] Добавлено агентом — 2026-11-30
+> Отчёты недели: [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]] (первый; неделя 23–29.11).
+
 ## Практика
 
 - [[DevOpsNotes/Practice Theory/DevOps/README|Practice Theory]] — заметки-лабы

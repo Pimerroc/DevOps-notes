@@ -22,24 +22,25 @@ tags: [devops, kanban]
 - REST-день → только свободный слот (20–30 мин) + строка в Learning Log; MIN не ставится, переносов нет.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-29 (Вс, REST: выходной)
+## Сегодня — 2026-11-30 (Пн, consolidation)
 
-> [!note] Добавлено агентом — 2026-11-29
-> Тип дня — **REST**: только свободный слот 20–30 мин и вечерняя строка в Learning Log. MIN/MAX/Go и переносы не ставятся; KodeKloud — в «Отложено» на Пн 2026-11-30.
+> [!note] Добавлено агентом — 2026-11-30
+> План переписан на остаток дня: утренние слоты 05:23–08:53 прошли, KodeKloud за день закрыт. План ритуала расходился с DoD `HELL-6` (там два nginx-сервиса и `/api/` → upstream, а не Go-бэк из `app/backend`); шаги исправлены. Go-слот не ставится: `flow.go` в «Заморозке», понедельник — consolidation без новой теории.
 
-- [ ] **Свободный слот (20–30 мин, по желанию):** Poulton, «Docker Deep Dive», гл. 9 «Multi-container apps with Compose» (PDF стр. 124) — что прочитал, что попробовал, что осталось; вечером строка в [[DevOps/Learning Log|Learning Log]].
-- [ ] **Если захочется:** пример `Practice/Docker_Paulton/ddd-book/ai-compose/` (сейчас не запущен) — поднять, разобрать `docker compose ps` / `docker inspect`.
+- [x] **15:00–16:15 — MIN — devops/live:** `HELL-6`, шаги 1–3 — `compose.yaml` (`client` nginx `8080:80` + `backend` без `ports:`, `depends_on`), свой `nginx.conf` без обёртки `http {}`, `resolver 127.0.0.11 valid=60s ipv6=off`, `upstream backend { server backend:8080 resolve; zone … }`, `location /api/ { proxy_pass http://backend/; }`; `docker compose config` и `nginx -t` — OK. *(сделано 30.11; причина прошлого 502 — nginx закэшировал fake-ip `198.18.0.46`, потому что стартовал раньше backend)*
+- [x] **16:15–16:55 — MAX — devops/live:** `HELL-6`, шаги 4–5 — `docker compose up -d`, `curl -I localhost:8080/` → 200 (статика), `curl localhost:8080/api/tanks` → 200 JSON; фронтенд переписан под массив (`data.map(...)`), `<p>` заполняется. DoD выполнен 30.11. *(Jira `HELL-6` → Completed, transition 9028)*
+- [x] **17:35–18:30 — повторение — devops-tutor:** Review Queue — 4 карточки [[DevOps/Diagnostics/2026-11-06]] + [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx 502/504]]; active recall. *(сделано 30.11: верно — overlayfs vs pid ns по сути, named volume vs bind, Secret/base64, Role namespace-scoped; ошибки — Service как «имя поду», encryption at rest инвертирован, `COPY`/кэш слоёв, перенос процесса между pid ns; nginx 502/504 не оценивался — ушёл в `HELL-9` 01.12; `review_at` сдвинут)*
+- [x] **18:40–19:40 — Weekly Review — devops:** первый отчёт недели: победы, пробелы, квиз, фактчек-долги, фокус на 01.12. *(сделано 30.11: [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]])*
+- [x] **19:50–20:30 — фактчек и матрица — devops-verifier:** долги «Fact Check Queue» (пуст — 0 записей), обновление [[DevOps/Skills Matrix|Skills Matrix]] (Containers 1 → 2 с доказательствами), пересчёт сроков в Review Queue (01–03.12). Дополнительно: в runbook [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx: 502 и 504]] добавлен раздел «DNS upstream: адрес кэшируется на старте». *(внешний `devops-verifier` не прогонялся — free-tier)*
+- [x] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
-**Отложено, не отменено** (следующий учебный день — Пн 2026-11-30, consolidation):
-- KodeKloud: одна задача по теме этапа 2 «Сеть» — перенос с 2026-11-28, галочки нет.
-- стенд `HELL-6`, шаг 1 — статика: `nginx/nginx.conf` (`server { listen 80; root /usr/share/nginx/html; index index.html; }`), `docker compose up -d client`, `nginx -t`, `curl -I localhost:8080/` → 200.
-- шаг 2 — бэк в compose: сервис `app` (`build: ./app/backend`, без `ports:`), `location /api/ { proxy_pass http://app:8080/; }`, `curl localhost:8080/api/tanks` → 200 JSON.
-- 504 по `proxy_read_timeout` (`HELL-9`); повтор [[DevOps/Diagnostics/2026-11-06]]; Weekly Review.
+**Отложено, не отменено** (следующий учебный день — Вт 2026-12-01):
+- 504 по `proxy_read_timeout` (`HELL-9`) — Triage, `Due date` 2026-12-01. *(не в слоты 2026-11-30)*
 
-> [!note] Контекст — 2026-11-29
-> - Воскресенье, REST. Этап 2 «Сеть»; стенд `HELL-6`, повтор Diagnostics и Weekly Review — Пн 2026-11-30.
-> - Review Queue: 13 просроченных повторов — разбор на Пн.
-> - `HELL-6` (Implementing) → DoD; `HELL-7`…`HELL-10` — Triage, `Due date` 30.11 → 04.12.
+> [!note] Контекст — 2026-11-30
+> - KodeKloud выведен из планирования: не карточка, не «Отложено», не галочка — только утреннее напоминание в сообщении. 30.11 одна задача этапа 2 «Сеть» закрыта, строка уйдёт в Learning Log вечером.
+> - Review Queue: 13 просроченных повторов; самый старый `review_at` 2026-11-23; служебные строки в Board не пишем.
+> - `HELL-6` — **Completed** (30.11, transition 9028); `HELL-7`…`HELL-10` — Triage, `Due date` 01.12 → 04.12.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -111,6 +112,7 @@ tags: [devops, kanban]
 | 2026-11-27 | REST | ☐ | Внесено задним числом (вечерний прогон 2026-11-29). Учебной работы нет: день вне учебного контура, детали — в Learning Log | `HELL-6` шаг 1 не начат; 504 по `proxy_read_timeout` (`HELL-9`) не воспроизведён |
 | 2026-11-28 | REST | ☐ | Учебной работы нет: суббота — выходной; KodeKloud и свободный слот Poulton (гл. 9, PDF стр. 124) доказательств не имеют | `HELL-6` шаг 1 не начат; повтор [[DevOps/Diagnostics/2026-11-06]] и Weekly Review — на Пн 2026-11-30 |
 | 2026-11-29 | REST | ☐ | REST-день: учебной работы нет; опциональный свободный слот Poulton (гл. 9 «Multi-container apps with Compose») и `ai-compose/` без доказательств; день закрыт вечерним ритуалом, опциональные пункты остаются открытыми; вечерняя строка в Learning Log добавлена | свободный слот без подтверждения; MIN не ставится, переносов нет |
+| 2026-11-30 | consolidation | ☑   | `HELL-6` шаги 1–5: `Practice/nginx/compose.yaml`, `Practice/nginx/nginx/nginx.conf`, `Practice/nginx/app/backend/Dockerfile`, `Practice/nginx/src/index.html`; `docker compose config`/`nginx -t` OK; `curl -I localhost:8080/` → 200; `curl localhost:8080/api/tanks` → 200 JSON; Jira `HELL-6` → Completed (transition 9028); повторение 4 [[DevOps/Diagnostics/2026-11-06]] + [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx 502/504]]; [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]] | `HELL-9` 504 по `proxy_read_timeout` не воспроизведён; `HELL-7`…`HELL-10` — Triage; фактчек-долги `Weekly Review` не закрыты здесь; `Fact Check Queue` пуста; `Review Queue` сдвигается по повторённым карточкам |
 
 ## Связи
 

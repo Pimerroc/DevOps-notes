@@ -21,6 +21,7 @@
 - Опция `Change type` = `Standard` (была `Standart`; customfield_10054/id 10103) — переименована 2026-11-20
 - HELL: остались `HELL-6`…`HELL-10` (план nginx); `HELL-1`–`HELL-5` удалены в UI; `Due date` проставлены 2026-11-27 (30.11 → 04.12), правило `Triage AND duedate <= now()` до 2026-12-01 матчит 0 тикетов, `HELL-6` в `Implementing` под него не попадает — агентское закрытие зачётом не считается
 - Миграция в company-managed отложена: team-managed хватает; процедура bulk move — в [[DevOps/Notes/Tools/Jira]]
+- `HELL-6` — **Completed** 2026-11-30 (transition 9028): `Practice/nginx/` end-to-end, `nginx -t` OK, `/` → 200, `/api/tanks` → 200 JSON; подробности — [[DevOps/Weekly Review 2026-11-30]]
 
 ## Заметки-правила
 
