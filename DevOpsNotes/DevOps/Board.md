@@ -22,25 +22,27 @@ tags: [devops, kanban]
 - REST-день → только свободный слот (20–30 мин) + строка в Learning Log; MIN не ставится, переносов нет.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-11-30 (Пн, consolidation)
+## Сегодня — 2026-12-01 (Вт)
 
-> [!note] Добавлено агентом — 2026-11-30
-> План переписан на остаток дня: утренние слоты 05:23–08:53 прошли, KodeKloud за день закрыт. План ритуала расходился с DoD `HELL-6` (там два nginx-сервиса и `/api/` → upstream, а не Go-бэк из `app/backend`); шаги исправлены. Go-слот не ставится: `flow.go` в «Заморозке», понедельник — consolidation без новой теории.
+> [!note] Добавлено агентом — 2026-12-01
+> Вечерний отчёт 2026-11-30 закрыт — строка в «Отчётах недели» и Learning Log, коммит `80514765` (см. «Контекст»). План на 2026-12-01: текущий этап 2 «Сеть», главный фокус — `HELL-7` (TLS, Due 2026-12-01). Темы из «Заморозки» в план не включены.
 
-- [x] **15:00–16:15 — MIN — devops/live:** `HELL-6`, шаги 1–3 — `compose.yaml` (`client` nginx `8080:80` + `backend` без `ports:`, `depends_on`), свой `nginx.conf` без обёртки `http {}`, `resolver 127.0.0.11 valid=60s ipv6=off`, `upstream backend { server backend:8080 resolve; zone … }`, `location /api/ { proxy_pass http://backend/; }`; `docker compose config` и `nginx -t` — OK. *(сделано 30.11; причина прошлого 502 — nginx закэшировал fake-ip `198.18.0.46`, потому что стартовал раньше backend)*
-- [x] **16:15–16:55 — MAX — devops/live:** `HELL-6`, шаги 4–5 — `docker compose up -d`, `curl -I localhost:8080/` → 200 (статика), `curl localhost:8080/api/tanks` → 200 JSON; фронтенд переписан под массив (`data.map(...)`), `<p>` заполняется. DoD выполнен 30.11. *(Jira `HELL-6` → Completed, transition 9028)*
-- [x] **17:35–18:30 — повторение — devops-tutor:** Review Queue — 4 карточки [[DevOps/Diagnostics/2026-11-06]] + [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx 502/504]]; active recall. *(сделано 30.11: верно — overlayfs vs pid ns по сути, named volume vs bind, Secret/base64, Role namespace-scoped; ошибки — Service как «имя поду», encryption at rest инвертирован, `COPY`/кэш слоёв, перенос процесса между pid ns; nginx 502/504 не оценивался — ушёл в `HELL-9` 01.12; `review_at` сдвинут)*
-- [x] **18:40–19:40 — Weekly Review — devops:** первый отчёт недели: победы, пробелы, квиз, фактчек-долги, фокус на 01.12. *(сделано 30.11: [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]])*
-- [x] **19:50–20:30 — фактчек и матрица — devops-verifier:** долги «Fact Check Queue» (пуст — 0 записей), обновление [[DevOps/Skills Matrix|Skills Matrix]] (Containers 1 → 2 с доказательствами), пересчёт сроков в Review Queue (01–03.12). Дополнительно: в runbook [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx: 502 и 504]] добавлен раздел «DNS upstream: адрес кэшируется на старте». *(внешний `devops-verifier` не прогонялся — free-tier)*
-- [x] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
+- [ ] **05:20–06:10 — MIN — devops:** `HELL-7` шаг 1 — self-signed сертификат для localhost в `DevOpsNotes/Practice/nginx/` (или рабочем каталоге стенда): `openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 365 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"`; проверка: `openssl verify -CAfile lab.crt lab.crt` → `OK`.
+- [ ] **06:20–07:20 — MAX — devops:** `HELL-7` шаги 2–3 — `listen 443 ssl` + редирект 80→443 в nginx-конфиге стенда, `nginx -t` и `docker compose up -d`; проверка: `curl --cacert lab.crt https://localhost:8443/` → 200 (или выбранный порт стенда), `openssl s_client -connect localhost:8443 -servername localhost </dev/null` показывает цепочку; hostname mismatch воспроизведён через `openssl s_client -connect localhost:8443 -servername wrong.local -verify_hostname wrong.local </dev/null`.
+- [ ] **07:30–07:50 — Go-слот — devops:** Tour of Go «Flow control», один атомарный шаг вне `flow.go` (в заморозке): пример `for`/`if` в новом файле `DevOpsNotes/Practice/Go_lang/basic/for.go`, `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод.
+- [ ] **08:00–08:30 — лёгкий слот — devops-tutor:** Review Queue, самый старый просроченный (`review_at` 2026-11-23) — HTTP-статусы: 504 vs 502 vs 503 vs 301/308; active recall 5 вопросов без заметок, затем сверка с RFC 9110/заметками.
+- [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
-**Отложено, не отменено** (следующий учебный день — Вт 2026-12-01):
-- 504 по `proxy_read_timeout` (`HELL-9`) — Triage, `Due date` 2026-12-01. *(не в слоты 2026-11-30)*
+**Отложено, не отменено** (обновлено 2026-12-01):
+- `HELL-7` — TLS: self-signed, `openssl verify`/`s_client`, hostname mismatch — Triage, `Due date` 2026-12-01. *(в плане сегодня)*
+- `HELL-8` — 502 (RST) и 504 (молчаливый upstream), `error.log`, тайминги — Triage, `Due date` 2026-12-02.
+- `HELL-9` — 504 по `proxy_read_timeout` на медленном upstream — Triage, `Due date` 2026-12-03.
+- `HELL-10` — нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT, keepalive — Triage, `Due date` 2026-12-04.
 
-> [!note] Контекст — 2026-11-30
-> - KodeKloud выведен из планирования: не карточка, не «Отложено», не галочка — только утреннее напоминание в сообщении. 30.11 одна задача этапа 2 «Сеть» закрыта, строка уйдёт в Learning Log вечером.
-> - Review Queue: 13 просроченных повторов; самый старый `review_at` 2026-11-23; служебные строки в Board не пишем.
-> - `HELL-6` — **Completed** (30.11, transition 9028); `HELL-7`…`HELL-10` — Triage, `Due date` 01.12 → 04.12.
+> [!note] Контекст — 2026-12-01
+> - Вечерний отчёт 2026-11-30 закрыт: строка в `## Отчёты недели`, Learning Log; коммит `80514765`.
+> - Review Queue: 13 просроченных повторов; самый старый `review_at` 2026-11-23; в лёгкий слот поставлен HTTP-статусы.
+> - `HELL-6` — Completed (30.11). `HELL-7` — в плане на сегодня; `HELL-8`…`HELL-10` — Triage, `Due date` 02.12 → 04.12.
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 

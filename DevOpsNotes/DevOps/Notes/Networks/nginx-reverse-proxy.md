@@ -12,7 +12,7 @@ tags: [devops, nginx, reverse-proxy, runbook]
 
 # nginx: 502 и 504 за reverse proxy
 
-> [!summary] Симптом «клиент получает 502 или 504, а бэкенд вроде живой» разбирается за минуту, если смотреть код ответа, `time_total` и строку из `error.log`: 502 — соединение отклонено (RST), 504 — соединение не установилось за `proxy_connect_timeout` или ответ не пришёл за `proxy_read_timeout`.
+> [!summary] Симптом «клиент получает 502 или 504, а бэкенд вроде живой» разбирается за минуту, если смотреть код ответа, `time_total` и строку из `error.log`: 502 — отказ или обрыв на стороне upstream (RST, `upstream prematurely closed connection`), 504 — соединение не установилось за `proxy_connect_timeout` или ответ не пришёл за `proxy_read_timeout`.
 
 ## Источники
 
@@ -72,7 +72,7 @@ tags: [devops, nginx, reverse-proxy, runbook]
 
 `proxy_pass http://backend:8080/` с литеральным именем резолвится **один раз при загрузке конфига** и держится в памяти воркера. `resolver` на такое имя не влияет — он нужен только для `resolve` в `upstream` или для имён в переменных.
 
-Что произошло: `client` стартовал на 200 мс раньше `backend`, имени `backend` в DNS Docker ещё не было, запрос ушёл во внешний резолвер, тот вернул `198.18.0.46` (диапазон `198.18.0.0/15`, похоже на fake-ip прокси-клиента). nginx стартовал без ошибки и закэшировал чужой адрес:
+Что произошло: на момент инцидента сервиса `backend` в compose не было (`074eac98`, 26.11), имени `backend` в DNS Docker не существовало; запрос ушёл во внешний резолвер, тот вернул `198.18.0.46` (диапазон `198.18.0.0/15`, похоже на fake-ip прокси-клиента). nginx стартовал без ошибки и закэшировал чужой адрес:
 
 ```text
 [error] upstream prematurely closed connection while reading response header from upstream,
@@ -84,10 +84,10 @@ tags: [devops, nginx, reverse-proxy, runbook]
 Рабочая схема:
 
 ```nginx
-resolver 127.0.0.11 valid=10s ipv6=off;   # встроенный DNS Docker, http-контекст
+resolver 127.0.0.11 valid=60s ipv6=off;   # встроенный DNS Docker, http-контекст
 
 upstream api {
-    zone api 64k;
+    zone api 128k;
     server backend:8080 resolve;
 }
 
@@ -96,9 +96,11 @@ server {
 }
 ```
 
+Схема обобщённая: на стенде зона называется `dimok` (128k), upstream — `backend` (совпадает с именем контейнера).
+
 Проверено `nginx -t`: `resolver` внутри `server {}` **не виден** блоку `upstream` (`no resolver defined to resolve names at run time`); рабочая зона — верх файла (`http`) или сам `upstream` (с 1.27.3). `127.0.0.11` существует только в netns контейнера, на хосте его никто не слушает.
 
-Проверка: `docker compose exec client getent hosts backend`, `docker compose exec client nginx -t`, `curl -I localhost:8080/api/tanks`.
+Проверка: `docker compose exec client getent hosts backend`, `docker compose exec client nginx -t`, `curl -s localhost:8080/api/tanks`.
 
 ### Ловушка официального образа
 
@@ -126,8 +128,8 @@ server {
 - Стенд: `DevOpsNotes/Practice/nginx/` — своя пересборка (`HELL-6`); цифры ниже — со старого, уже удалённого агентского стенда
 
 > [!check] Проверено
-> - Дата: 2026-11-30 (DNS upstream), 2026-11-22 (сверка), измерения 502/504 — 2026-11-20
-> - Окружение: Docker 29.10.1, `nginx:1.30.7` (стенд `Practice/nginx`), `nginx:alpine` 1.31.7 (старый стенд), Docker Compose 5.8.0, хост Linux
-> - Источники: nginx.org (proxy_connect_timeout, proxy_read_timeout, proxy_pass, error_page, log_format; `ngx_http_upstream_module` — `resolve`, `zone`, `resolver` в upstream с 1.27.3), docs Docker Hub для образа nginx
-> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl` (200/200), `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`, `getent hosts backend`, `docker inspect -f '{{.State.StartedAt}}'`
-> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (воспроизведён только connect-таймаут). Принадлежность `198.18.0.46` к fake-ip прокси-клиента — гипотеза, механизм не подтверждён. Внешний фактчек `devops-verifier` не прогонялся (free-tier).
+> - Дата: 2026-12-01 (фактчек и DNS upstream), 2026-11-22 (сверка), измерения 502/504 — 2026-11-20
+> - Окружение: Docker 29.10.1, `nginx:1.30.7` (стенд `Practice/nginx`), `nginx:alpine` 1.31.7 (старый стенд), Docker Compose 5.8.1, хост Linux
+> - Источники: nginx.org (proxy_connect_timeout, proxy_read_timeout, proxy_pass, error_page, log_format; `ngx_http_upstream_module` — `resolve`, `zone`, `resolver` в upstream с 1.27.3), docs Docker Hub для образа nginx; внешний фактчек `devops-verifier` — 2026-12-01
+> - Проверенные команды: `docker compose up -d`, `nginx -t`, `curl -I localhost:8080/` → 200, `curl -s localhost:8080/api/tanks` → 200 JSON, `curl -I localhost:8080/api/tanks` → 404 (HEAD не зарегистрирован в Gin), `docker stop`/`start`, `docker logs`, `ls -l /var/log/nginx`, `getent hosts backend`, `docker inspect -f '{{.State.StartedAt}}'`, `git show 074eac98:…/compose.yaml`
+> - Не проверено: поведение под нагрузкой и keepalive к upstream; 504 по `proxy_read_timeout` на медленном приложении (воспроизведён только connect-таймаут); цифры 502/504 (2.003 s / 0.0009 s) заново не измерялись — старый стенд удалён. Принадлежность `198.18.0.46` к fake-ip прокси-клиента — гипотеза, механизм не подтверждён. Версия «`client` стартовал на 200 мс раньше `backend`» снята как неподтверждённая (текущий `docker inspect` показывает обратное, в compose `depends_on`).
