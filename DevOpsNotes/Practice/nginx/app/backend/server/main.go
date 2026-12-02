@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -25,6 +26,7 @@ func getTanks(c *gin.Context) {
 func main() {
 	router := gin.Default()
 	router.GET("/tanks", getTanks)
+	router.GET("/slow", func(ctx *gin.Context) { time.Sleep(5 * time.Second) })
 
 	router.Run("0.0.0.0:8080")
 }

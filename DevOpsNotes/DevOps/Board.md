@@ -22,27 +22,33 @@ tags: [devops, kanban]
 - REST-день → только свободный слот (20–30 мин) + строка в Learning Log; MIN не ставится, переносов нет.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-12-01 (Вт)
+## Сегодня — 2026-12-02 (Ср)
 
-> [!note] Добавлено агентом — 2026-12-01
-> Вечерний отчёт 2026-11-30 закрыт — строка в «Отчётах недели» и Learning Log, коммит `80514765` (см. «Контекст»). План на 2026-12-01: текущий этап 2 «Сеть», главный фокус — `HELL-7` (TLS, Due 2026-12-01). Темы из «Заморозки» в план не включены.
+> [!note] Добавлено агентом — 2026-12-02
+> План пересобран от 11:05, MIN закрыт 11:03–11:07 (≈4 мин), MAX — 11:31–11:33 (504 пойман). Go 12:35–12:55, повтор 13:05–13:35. FULL, этап 2 «Сеть», `HELL-8` (502/504, `Due date` 02.12). Стенд поднят, 200 по `--cacert`. Вечерний отчёт 01.12 закрыт. «Заморозка» не вскрывается.
 
-- [ ] **05:20–06:10 — MIN — devops:** `HELL-7` шаг 1 — self-signed сертификат для localhost в `DevOpsNotes/Practice/nginx/` (или рабочем каталоге стенда): `openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 365 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"`; проверка: `openssl verify -CAfile lab.crt lab.crt` → `OK`.
-- [ ] **06:20–07:20 — MAX — devops:** `HELL-7` шаги 2–3 — `listen 443 ssl` + редирект 80→443 в nginx-конфиге стенда, `nginx -t` и `docker compose up -d`; проверка: `curl --cacert lab.crt https://localhost:8443/` → 200 (или выбранный порт стенда), `openssl s_client -connect localhost:8443 -servername localhost </dev/null` показывает цепочку; hostname mismatch воспроизведён через `openssl s_client -connect localhost:8443 -servername wrong.local -verify_hostname wrong.local </dev/null`.
-- [ ] **07:30–07:50 — Go-слот — devops:** Tour of Go «Flow control», один атомарный шаг вне `flow.go` (в заморозке): пример `for`/`if` в новом файле `DevOpsNotes/Practice/Go_lang/basic/for.go`, `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод.
-- [ ] **08:00–08:30 — лёгкий слот — devops-tutor:** Review Queue, самый старый просроченный (`review_at` 2026-11-23) — HTTP-статусы: 504 vs 502 vs 503 vs 301/308; active recall 5 вопросов без заметок, затем сверка с RFC 9110/заметками.
+- [x] **11:05–12:20 — MIN — devops:** `HELL-8` шаг 1 — 502. Сделано 11:03–11:07 (≈4 мин): `up -d`, `stop backend`, `curl -k` → 502. В логе — не RST, а `upstream prematurely closed connection` на `198.18.0.31:8080`: с `resolve` Docker DNS отдаёт неизвестное имя внешнему резолверу, тот — fake-ip. Чистый RST — в MAX через закрытый порт `backend:8081`.
+- [x] **11:25–12:25 — MAX — devops:** `HELL-8` шаг 2 — оба кода пойманы. 504: `curl --cacert … /api/slow` → `504 2.021 s`, лог `upstream timed out (110) while reading response header`, upstream `172.18.0.2:8080`. RST: `server backend:8081 resolve;` (backend жив, порт закрыт) → `502 0.0167 s`, лог `connect() failed (111: Connection refused)` на `172.18.0.2:8081`. Первая попытка дала `113 No route to host` — backend был остановлен, IP исчез; `111` возможен только при живом хосте с закрытым портом. `error.log` в контейнере — симлинк на `/dev/stderr`, смотреть `docker compose logs client`. Конфиг возвращён на `8080`, `--force-recreate client` → `/api/tanks` 200; `/api/slow` остаётся 504 при `proxy_read_timeout 2s`. Bind-mount одного файла + nvim (rename) = старый inode; лечится `--force-recreate`.
+- [ ] **12:35–12:55 — Go-слот — devops:** 20 мин: `for`/`if` в `DevOpsNotes/Practice/Go_lang/basic/for.go` (Tour of Go «Flow control»), `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод.
+- [ ] **13:05–13:35 — лёгкий слот — devops-tutor:** Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110.
 - [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
-**Отложено, не отменено** (обновлено 2026-12-01):
-- `HELL-7` — TLS: self-signed, `openssl verify`/`s_client`, hostname mismatch — Triage, `Due date` 2026-12-01. *(в плане сегодня)*
-- `HELL-8` — 502 (RST) и 504 (молчаливый upstream), `error.log`, тайминги — Triage, `Due date` 2026-12-02.
+**Отложено, не отменено** (обновлено 2026-12-02):
 - `HELL-9` — 504 по `proxy_read_timeout` на медленном upstream — Triage, `Due date` 2026-12-03.
 - `HELL-10` — нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT, keepalive — Triage, `Due date` 2026-12-04.
 
-> [!note] Контекст — 2026-12-01
-> - Вечерний отчёт 2026-11-30 закрыт: строка в `## Отчёты недели`, Learning Log; коммит `80514765`.
-> - Review Queue: 13 просроченных повторов; самый старый `review_at` 2026-11-23; в лёгкий слот поставлен HTTP-статусы.
-> - `HELL-6` — Completed (30.11). `HELL-7` — в плане на сегодня; `HELL-8`…`HELL-10` — Triage, `Due date` 02.12 → 04.12.
+> [!note] Контекст — 2026-12-02
+> - Утренние слоты 07:20–11:55 не выполнены: задачи пере-таймированы от 11:05, дублей нет.
+> - MIN закрыт за 4 мин; оценка 75 мин была завышена. Ориентир: воспроизведение и замер — 5–15 мин, новый код + пересборка + деплой — 45–60 мин, развёртывание нового стенда — 1,5–3 ч.
+> - MAX: оба кода пойманы — 504 `2.021 s` (`timed out (110)`), 502 `0.0167 s` (`connect() failed (111)`). `HELL-8` → Completed, комментарий с замерами добавлен (12:31).
+> - Bind-mount одного файла + nvim (rename) = контейнер видит старый inode. Лечится `--force-recreate`; надёжнее монтировать каталог `./nginx:/etc/nginx/conf.d:ro`.
+> - `error.log` в контейнере — симлинк на `/dev/stderr`: смотреть `docker compose logs client`, не файл.
+> - `113 No route to host` ≠ `111 Connection refused`: 113 — хоста/IP нет (контейнер остановлен), 111 — хост жив, порт закрыт.
+> - `HELL-7` — Completed (01.12), в «Готово»; отчёт за 01.12 закрыт.
+> - Review Queue: 13 просроченных, самый старый 2026-11-23 — в лёгком слоте.
+> - `HELL-8` — Completed (02.12); `HELL-9`/`HELL-10` — Triage, `Due date` 03.12 / 04.12.
+
+Открыто: 3, закрыто: 2, MIN-строк: 1
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -87,6 +93,8 @@ tags: [devops, kanban]
 ## Готово (неделя)
 
 - [x] План этапов + канбан (2026-11-07)
+- [x] `HELL-7` — TLS на стенде: self-signed с SAN, редирект 80→443, hostname mismatch (2026-12-01)
+- [x] `HELL-8` — 502/504: RST (`111`) и `timed out (110)` с таймингами; комментарий в Jira, статус Completed (2026-12-02)
 
 ## Отчёты недели
 
@@ -104,7 +112,7 @@ tags: [devops, kanban]
 | 2026-11-17 | SHORT | ☐   | `Cgroups.md` — заполнен раздел «Как работает» (юниты service/scope/slice, контроллеры cgroups v1/v2, `/proc/self/cgroup`, `systemd-cgtop`), исправлен frontmatter (`topic: linux-cgroups`, `created: 2026-11-14`, `tags`) | `Cgroups.md` — 6 lint warnings (пустой `review_at`, `[!check]`) |
 | 2026-11-18 | FULL | ☑   | Квиз 7–8 закрыт на уровне книги (T1–T6 без полного повтора; глубинные темы — в отдельный трек «статья → вопросы»); P4 пересдан: `x509 -text` по цепочке, `verify -show_chain` (anchor — `depth=2`), `pathlen:0`, hostname mismatch `error 62`; лаба DNS/TLS и квиз `verified: true`, поток А Roadmap закрыт | `devops-verifier` не прогнан (квота провайдера) — фактчек сделан локально `devops`; формулировка «cert3.pem — anchor» в лабе исправлена |
 | 2026-11-19 | FULL | ☑   | `io.max`: `cgio-b` без лимита — 0.0767 s (342 MB/s) против `cgio2` с `IOWriteIOPSMax=/dev/sda 50` — 7.88 s (3.3 MB/s); `io.max` → `8:0 … wiops=50`, `io.stat` → `wios=5 wbytes=327680`; `dsync` при том же лимите — 43.18 s; `Cgroups.md`: «Ошибки и подводные камни», «Разбор» (10 поправок), «Источники», 5 вопросов «Проверка себя»; лаба DNS/TLS перенесена в vault (`Notes/Networks/DNS-TLS-ss.md`), ссылки в квизе и Review Queue обновлены | MAX не закрыт: нет ответов на «Проверка себя», пустые `[!check]`, `review_at`, `status: seed`/`verified: false` |
-| 2026-11-20 | FULL | ☑   | nginx-стенд `Practice/nginx/` (static + reverse proxy, `/healthz`, 200 на `/` и `/api/`), TLS self-signed с SAN (verify OK, TLSv1.3/HTTP2, hostname mismatch 62, HSTS), 502/504 измерены (0.001 s RST против 2.003 s connect-timeout), runbook [[DevOps/Notes/Networks/nginx-reverse-proxy\|nginx: 502 и 504]]; Jira: эпик `KAN-4`, `KAN-6`/`KAN-7` → Done, `KAN-8` → In Progress (тикеты `KAN-4`…`KAN-8` удалены в UI 2026-11-22) | `HELL`: change-тикет не создаётся — `Change type` required без опций; 504 по `proxy_read_timeout` не воспроизведён; `KAN-5` не закрыт |
+| 2026-11-20 | FULL | ☑   | nginx-стенд `Practice/nginx/` (static + reverse proxy, `/healthz`, 200 на `/` и `/api/`), TLS self-signed с SAN (verify OK, TLSv1.3/HTTP2, hostname mismatch 62, HSTS), 502/504 измерены (0.001 s RST против 2.003 s connect-timeout), runbook `nginx: 502 и 504`; Jira: эпик `KAN-4`, `KAN-6`/`KAN-7` → Done, `KAN-8` → In Progress (тикеты `KAN-4`…`KAN-8` удалены в UI 2026-11-22) | `HELL`: change-тикет не создаётся — `Change type` required без опций; 504 по `proxy_read_timeout` не воспроизведён; `KAN-5` не закрыт |
 | 2026-11-21 | — | ☐ | Учебной работы в vault нет: файлов, изменённых за день, нет (кроме Board утром), коммитов за 2026-11-21 нет; стенд `Practice/nginx/` не запущен, runbook без секции 504 по read-timeout, nginx-план в Jira не начат | День без MIN: 504 по `proxy_read_timeout` не воспроизведён, фактчек runbook не прогнан, `HELL-6`…`HELL-10` — без движения |
 | 2026-11-22 | FULL | ☐ | Сверка vault ↔ Jira ↔ стенд: `HELL-2`…`HELL-5` и `KAN-4`…`KAN-8` удалены в UI — ссылки на них убраны из заметок; runbook переписан на «схема опыта + снятые цифры», `[!check]` обновлён 2026-11-22 (источники nginx.org); `Notes/README` → `Networks/`; `vault-lint` 0/0 | MIN не выполнен (повтор cgroups), Weekly Review не создан, прогон `devops-verifier` не зафиксирован, 504 по read-timeout не воспроизведён |
 | 2026-11-23 | SHORT | ☐ | Лёгкий слот закрыт: повтор cgroups «Наследование лимитов» (`[x]` в Board 17:24); склонированы примеры Docker Deep Dive (`github.com/nigelpoulton/ddd-book`) в `Practice/Docker_Paulton/ddd-book` — свой `.git`, в vault не коммитится | MIN/MAX не выполнены: стенд не запущен, 504 по read-timeout не воспроизведён, runbook не менялся; детали повтора и практика по книге не зафиксированы |
@@ -114,7 +122,8 @@ tags: [devops, kanban]
 | 2026-11-27 | REST | ☐ | Внесено задним числом (вечерний прогон 2026-11-29). Учебной работы нет: день вне учебного контура, детали — в Learning Log | `HELL-6` шаг 1 не начат; 504 по `proxy_read_timeout` (`HELL-9`) не воспроизведён |
 | 2026-11-28 | REST | ☐ | Учебной работы нет: суббота — выходной; KodeKloud и свободный слот Poulton (гл. 9, PDF стр. 124) доказательств не имеют | `HELL-6` шаг 1 не начат; повтор [[DevOps/Diagnostics/2026-11-06]] и Weekly Review — на Пн 2026-11-30 |
 | 2026-11-29 | REST | ☐ | REST-день: учебной работы нет; опциональный свободный слот Poulton (гл. 9 «Multi-container apps with Compose») и `ai-compose/` без доказательств; день закрыт вечерним ритуалом, опциональные пункты остаются открытыми; вечерняя строка в Learning Log добавлена | свободный слот без подтверждения; MIN не ставится, переносов нет |
-| 2026-11-30 | consolidation | ☑   | `HELL-6` шаги 1–5: `Practice/nginx/compose.yaml`, `Practice/nginx/nginx/nginx.conf`, `Practice/nginx/app/backend/Dockerfile`, `Practice/nginx/src/index.html`; `docker compose config`/`nginx -t` OK; `curl -I localhost:8080/` → 200; `curl localhost:8080/api/tanks` → 200 JSON; Jira `HELL-6` → Completed (transition 9028); повторение 4 [[DevOps/Diagnostics/2026-11-06]] + [[DevOps/Notes/Networks/nginx-reverse-proxy|nginx 502/504]]; [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]] | `HELL-9` 504 по `proxy_read_timeout` не воспроизведён; `HELL-7`…`HELL-10` — Triage; фактчек-долги `Weekly Review` не закрыты здесь; `Fact Check Queue` пуста; `Review Queue` сдвигается по повторённым карточкам |
+| 2026-11-30 | consolidation | ☑   | `HELL-6` шаги 1–5: `Practice/nginx/compose.yaml`, `Practice/nginx/nginx/nginx.conf`, `Practice/nginx/app/backend/Dockerfile`, `Practice/nginx/src/index.html`; `docker compose config`/`nginx -t` OK; `curl -I localhost:8080/` → 200; `curl localhost:8080/api/tanks` → 200 JSON; Jira `HELL-6` → Completed (transition 9028); повторение 4 [[DevOps/Diagnostics/2026-11-06]] + `nginx 502/504`; [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]] | `HELL-9` 504 по `proxy_read_timeout` не воспроизведён; `HELL-7`…`HELL-10` — Triage; фактчек-долги `Weekly Review` не закрыты здесь; `Fact Check Queue` пуста; `Review Queue` сдвигается по повторённым карточкам |
+| 2026-12-01 | FULL | ☑ | `HELL-7` TLS на стенде `Practice/nginx/`: self-signed `Di.crt` с SAN `DNS:localhost,DNS:DI,IP:127.0.0.1`, `openssl verify -CAfile … -verify_hostname localhost` → OK; `nginx.conf` — `listen 443 ssl` + `return 301 https://$host:8443$request_uri`, `compose.yaml` — `8443:443` + монтирование `./dimok_certs`; `nginx -t` OK; `curl --cacert` → 200 (localhost и 127.0.0.1), `s_client -verify_hostname localhost` → 0 (ok), mismatch `wrong.local` → 62; Jira `HELL-7` → Completed по журналу (transition 9028 API не подтверждён) | Go-слот `for.go` не сделан (не переносить); утренние слоты 05:20–08:30 не выполнены; лёгкий слот снят — 13 повторов просрочены; 504 `proxy_read_timeout` (`HELL-9`) не воспроизведён; runbook `nginx 502/504` удалён без переноса; `dimok.key` в `Practice/nginx/dimok_certs/` не в `.gitignore` — приватный ключ в области коммита |
 
 ## Связи
 

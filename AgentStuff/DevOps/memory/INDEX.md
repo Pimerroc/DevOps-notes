@@ -7,6 +7,7 @@
 
 - nginx-стенд `Practice/nginx/` — своя пересборка (`client` nginx:1.30, пустой `nginx/nginx.conf`, gin-бэк `app/` вне compose), не запущен; план в Jira: `HELL-6` (Implementing), `HELL-7`…`HELL-10` (Triage). Разбор 502/504 — `Notes/Networks/nginx-reverse-proxy.md` (цифры со старого удалённого стенда)
 - nginx-стенд 2026-11-25: бэк — `Practice/nginx/app/backend/` (свой `go.mod`/`go.sum`, `module app`; `server/main.go` с `/tanks` и `Run("localhost:80")`; multi-stage `Dockerfile` `golang:latest` → `scratch`, не собирался); в compose не подключён
+- nginx-стенд 2026-12-01 (`HELL-7`): TLS — self-signed `Di.crt`/`dimok.key` в `Practice/nginx/dimok_certs/`, SAN `DNS:localhost,DNS:DI,IP:127.0.0.1`; `nginx.conf` — `listen 443 ssl` + `return 301 https://$host:8443$request_uri`, порт `8443:443`; OpenSSL 4.1.0 — `-nodes` deprecated alias, использовать `-noenc`; `openssl verify -CAfile ... -verify_hostname` OK, mismatch `62`; ключ не в `.gitignore` — в коммит не включать
 - Docker Deep Dive (Poulton): примеры книги — клон `github.com/nigelpoulton/ddd-book` в `Practice/Docker_Paulton/ddd-book` (свой `.git`; в vault не коммитится, исключён `.gitignore`); практика по примерам не начата. С 2026-11-26 — фокус свободного слота, этап 3 «Containers» считается начатым досрочно (статус в [[DevOps/Roadmap|Roadmap]])
 - minikube: кластер `digradation_in_kube` (отдельный репозиторий, работа по выходным вне vault); rabbit 1/1 Ready (readiness-фикс), redis применён, цепочка Service→DNS→endpoints закрыта; дубли сервисов и nginx-deployment — на решение пользователя
 - docker MCP gateway → MCP_DOCKER (профиль в `~/.config/opencode/opencode.json`)
@@ -22,6 +23,7 @@
 - HELL: остались `HELL-6`…`HELL-10` (план nginx); `HELL-1`–`HELL-5` удалены в UI; `Due date` проставлены 2026-11-27 (30.11 → 04.12), правило `Triage AND duedate <= now()` до 2026-12-01 матчит 0 тикетов, `HELL-6` в `Implementing` под него не попадает — агентское закрытие зачётом не считается
 - Миграция в company-managed отложена: team-managed хватает; процедура bulk move — в [[DevOps/Notes/Tools/Jira]]
 - `HELL-6` — **Completed** 2026-11-30 (transition 9028): `Practice/nginx/` end-to-end, `nginx -t` OK, `/` → 200, `/api/tanks` → 200 JSON; подробности — [[DevOps/Weekly Review 2026-11-30]]
+- `HELL-7` — **Completed** 2026-12-01: TLS на `Practice/nginx/` (self-signed + 301→8443); transition 9028 API не подтверждён; детали — Board/Learning Log
 
 ## Заметки-правила
 

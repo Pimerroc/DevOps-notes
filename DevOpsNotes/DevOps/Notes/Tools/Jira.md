@@ -115,8 +115,8 @@ tags: [devops, jira, jsm]
 | --------- | ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `HELL-1`  | Email request    | Waiting for support | тестовый тикет «s», не ITSM-контур                                                                         |
 | `HELL-6`  | Request a change | **Implementing**    | ПЛАН: поднять reverse proxy руками с нуля; DoD — два URL 200, конфиг написан пользователем                 |
-| `HELL-7`  | Request a change | Triage              | ПЛАН: self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
-| `HELL-8`  | Request a change | Triage              | ПЛАН: 502 (RST) и 504 (молчаливый upstream), логи `error.log`; DoD — оба кода с таймингами                 |
+| `HELL-7`  | Request a change | Completed           | self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
+| `HELL-8`  | Request a change | Completed           | 502 (RST, `111`) и 504 (`timed out (110)`) с таймингами; комментарий в Jira — 2026-12-02                       |
 | `HELL-9`  | Request a change | Triage              | ПЛАН: 504 через `proxy_read_timeout` на медленном upstream; DoD — 504 в `curl` и логе                      |
 | `HELL-10` | Request a change | Triage              | ПЛАН: нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после keepalive; DoD — сравнение до/после           |
 

@@ -22,7 +22,7 @@ tags: [devops, review]
 | [[DevOps/Diagnostics/2026-11-06]] | Security: least privilege, secrets at rest | 2026-12-01 | 1 | pending |
 | [[Networks/Таненбаум/Глава 7\|Глава 7]] | Прикладной уровень: DNS, HTTP, email, CDN | 2026-12-08 | 2 | pending |
 | HTTP-статусы | 504 vs 502 vs 503 vs 301/308 — пробел диагностики | 2026-11-23 | 2 | pending |
-| [[DevOps/Notes/Networks/nginx-reverse-proxy\|nginx 502/504]] | 502 = RST (мгновенно), 504 = SYN без ответа за `proxy_connect_timeout`; замерено 2.003 s и 0.001 s на старом стенде; логи образа — симлинки на stdout/stderr; воспроизведение — `HELL-8` | 2026-12-02 | 2 | pending |
+| `nginx 502/504` | 502 = RST (мгновенно), 504 = SYN без ответа за `proxy_connect_timeout`; замерено 2.003 s и 0.001 s на старом стенде; логи образа — симлинки на stdout/stderr; воспроизведение — `HELL-8` | 2026-12-02 | 2 | pending |
 | [[AgentStuff/DevOps/harness/README\|harness]] | systemd timers → opencode run: одна сессия, `--auto`, Persistent | 2026-11-23 | 3 | pending |
 | [[DevOps/Notes/Linux/Network namespace]] | Network namespace: `unshare --net`, veth, перенос интерфейса, cleanup (Д2) | 2026-11-23 | 3 | pending |
 | — | Go: Tour of Go — Basics; functions/multiple-results/named-results сделаны, flow control (`flow.go`) pending | 2026-11-23 | 1 | pending |
@@ -42,6 +42,7 @@ tags: [devops, review]
 | [[Квиз 7–8]] | Практика P1–P5: `dig +trace`, `dig +dnssec`, `curl -vI`, `openssl s_client`, HTTP→HTTPS | 2026-11-12 | 2 | done |
 | [[DNS-TLS-ss]] | Лаба DNS/TLS: P4 пересдан 2026-11-18 (trust anchor `depth=2`, `pathlen:0`, hostname mismatch), «Что сломалось» заполнено, лаба `verified: true`; повтор через 14 дней | 2026-12-03 | 2 | done |
 | — | Poulton «Docker Deep Dive» гл. 9 «Multi-container apps with Compose»: опциональный свободный слот REST 2026-11-29 без подтверждения; `Practice/Docker_Paulton/ddd-book/ai-compose/` не запускался | 2026-11-30 | 1 | pending |
+| `HELL-7` TLS | self-signed cert с SAN, `openssl req -noenc` (OpenSSL 4.1.0), `verify -CAfile -verify_hostname` OK, nginx `listen 443 ssl` + 301→8443, `s_client` mismatch → 62 | 2026-12-02 | 2 | pending |
 
 > [!note] Добавлено агентом — тримаж 2026-11-16: просроченные интервалы сброшены на 2026-11-23 (дата вскрытия «Заморозки» в Board). Догоняющего повторения нет: интервал начинается заново с даты вскрытия.
 
