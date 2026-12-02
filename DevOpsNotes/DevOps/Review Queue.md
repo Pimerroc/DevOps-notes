@@ -22,7 +22,8 @@ tags: [devops, review]
 | [[DevOps/Diagnostics/2026-11-06]] | Security: least privilege, secrets at rest | 2026-12-01 | 1 | pending |
 | [[Networks/Таненбаум/Глава 7\|Глава 7]] | Прикладной уровень: DNS, HTTP, email, CDN | 2026-12-08 | 2 | pending |
 | HTTP-статусы | 504 vs 502 vs 503 vs 301/308 — пробел диагностики | 2026-11-23 | 2 | pending |
-| `nginx 502/504` | 502 = RST (мгновенно), 504 = SYN без ответа за `proxy_connect_timeout`; замерено 2.003 s и 0.001 s на старом стенде; логи образа — симлинки на stdout/stderr; воспроизведение — `HELL-8` | 2026-12-02 | 2 | pending |
+| `nginx 502/504` | 502 = `connect() failed (111)` мгновенно (хост жив, порт закрыт), 504 = `upstream timed out (110)` по `proxy_read_timeout` на живом upstream; замеры на стенде 2026-12-02: 502 `0.0167 s`, 504 `2.021 s` (старый стенд: 0.001 s / 2.003 s); `113 No route to host` = хоста/IP нет; логи образа — симлинки на stdout/stderr | 2026-12-09 | 3 | pending |
+| `resolver`/`resolve` в nginx | fake-ip: если Docker DNS не отвечает за имя, `resolve` уходит внешнему резолверу и получает `198.18.0.31`; лог при этом `upstream prematurely closed connection`, а не RST | 2026-12-03 | 1 | pending |
 | [[AgentStuff/DevOps/harness/README\|harness]] | systemd timers → opencode run: одна сессия, `--auto`, Persistent | 2026-11-23 | 3 | pending |
 | [[DevOps/Notes/Linux/Network namespace]] | Network namespace: `unshare --net`, veth, перенос интерфейса, cleanup (Д2) | 2026-11-23 | 3 | pending |
 | — | Go: Tour of Go — Basics; functions/multiple-results/named-results сделаны, flow control (`flow.go`) pending | 2026-11-23 | 1 | pending |

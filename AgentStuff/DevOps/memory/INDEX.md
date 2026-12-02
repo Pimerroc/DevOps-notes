@@ -14,6 +14,7 @@
 - Telegram-пайплайн (`AgentStuff/DevOps/harness/telegram_bot.py`, `telegram-morning.sh`): `devops-telegram-morning.timer` 05:00 (заменяет утренний ритуал) + `telegram-bot.service` (long polling). Требует прокси — Throne на `127.0.0.1:2080`, прямой доступ к `api.telegram.org` блокируется. Токен в `private/.env`, в окружение агента не передаётся. Пропущенное сводится в `DevOpsNotes/DevOps/Missed.md` (`missed.py`: Review Queue + Board «Отложено» + фактчек), бот отдаёт его по `/missed`. Рядом — `devops-jira-reminder.timer` 07:00 (`jira_reminder.py`: Jira REST по JQL → Telegram, квоту Automation не тратит)
 - Ритуал: `telegram-morning.sh` (05:00) вызывает `run.sh morning`, `devops-ritual-evening.timer` (21:00) — `run.sh evening`; оба юнита `Persistent=true` — после простоя догон срабатывает при старте, и утро с вечером могут прийти в один ход одной сессии (2026-11-29 06:20: догон вечера 11-28 + утро 11-29)
 - Ритуал после фикса 2026-11-29 (`8895db84`): `devops-ritual-evening.timer` `Persistent=false`, `devops-telegram-morning.timer` `Persistent=true`; `flock` в `run.sh` (утро/вечер не пишут Board одновременно); ротация ритуальной сессии по дате `session-date`. Строка выше описывает состояние до фикса (не переписана)
+- nginx-стенд 2026-12-02 (`HELL-8`): `proxy_read_timeout 2s` в `location /api/`, `/slow` (`time.Sleep(5s)`) в `app/backend/server/main.go` — оба закоммичены (`6c072d1d`); замеры 502 `0.0167 s` (`connect() failed (111)`, закрытый порт `backend:8081`) и 504 `2.021 s` (`upstream timed out (110)`). `113 No route to host` = бэк остановлен, IP исчез; при `stop backend` был не RST, а `upstream prematurely closed connection` на fake-ip `198.18.0.31` (Docker DNS без ответа → внешний резолвер). Bind-mount одного файла + rename в nvim = старый inode → `--force-recreate` (надёжнее монтировать каталог). `error.log` в контейнере — симлинк на `/dev/stderr`, смотреть `docker compose logs client`. `dimok.key` закрыт `.gitignore` внутри `dimok_certs/`
 
 ## Jira (<site>.atlassian.net)
 
@@ -24,6 +25,7 @@
 - Миграция в company-managed отложена: team-managed хватает; процедура bulk move — в [[DevOps/Notes/Tools/Jira]]
 - `HELL-6` — **Completed** 2026-11-30 (transition 9028): `Practice/nginx/` end-to-end, `nginx -t` OK, `/` → 200, `/api/tanks` → 200 JSON; подробности — [[DevOps/Weekly Review 2026-11-30]]
 - `HELL-7` — **Completed** 2026-12-01: TLS на `Practice/nginx/` (self-signed + 301→8443); transition 9028 API не подтверждён; детали — Board/Learning Log
+- `HELL-8` — **Completed** 2026-12-02: 502 (`RST`/`111`, 0.0167 s) и 504 (`timed out`, 2.021 s) на `Practice/nginx/`, комментарий с замерами; остаются `HELL-9` (Due 03.12) и `HELL-10` (Due 04.12)
 
 ## Заметки-правила
 

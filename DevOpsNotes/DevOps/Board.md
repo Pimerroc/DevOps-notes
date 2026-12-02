@@ -29,9 +29,9 @@ tags: [devops, kanban]
 
 - [x] **11:05–12:20 — MIN — devops:** `HELL-8` шаг 1 — 502. Сделано 11:03–11:07 (≈4 мин): `up -d`, `stop backend`, `curl -k` → 502. В логе — не RST, а `upstream prematurely closed connection` на `198.18.0.31:8080`: с `resolve` Docker DNS отдаёт неизвестное имя внешнему резолверу, тот — fake-ip. Чистый RST — в MAX через закрытый порт `backend:8081`.
 - [x] **11:25–12:25 — MAX — devops:** `HELL-8` шаг 2 — оба кода пойманы. 504: `curl --cacert … /api/slow` → `504 2.021 s`, лог `upstream timed out (110) while reading response header`, upstream `172.18.0.2:8080`. RST: `server backend:8081 resolve;` (backend жив, порт закрыт) → `502 0.0167 s`, лог `connect() failed (111: Connection refused)` на `172.18.0.2:8081`. Первая попытка дала `113 No route to host` — backend был остановлен, IP исчез; `111` возможен только при живом хосте с закрытым портом. `error.log` в контейнере — симлинк на `/dev/stderr`, смотреть `docker compose logs client`. Конфиг возвращён на `8080`, `--force-recreate client` → `/api/tanks` 200; `/api/slow` остаётся 504 при `proxy_read_timeout 2s`. Bind-mount одного файла + nvim (rename) = старый inode; лечится `--force-recreate`.
-- [ ] **12:35–12:55 — Go-слот — devops:** 20 мин: `for`/`if` в `DevOpsNotes/Practice/Go_lang/basic/for.go` (Tour of Go «Flow control»), `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод.
-- [ ] **13:05–13:35 — лёгкий слот — devops-tutor:** Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110.
-- [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
+- [ ] **12:35–12:55 — Go-слот — devops:** 20 мин: `for`/`if` в `DevOpsNotes/Practice/Go_lang/basic/for.go` (Tour of Go «Flow control»), `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод. *(не сделано 2026-12-02: файла нет, каталог без изменений с 2026-11-27; `/slow` в `main.go` — MAX-заготовка, не Tour)*
+- [ ] **13:05–13:35 — лёгкий слот — devops-tutor:** Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110. *(не сделано 2026-12-02: Review Queue не менялась, `HTTP-статусы` висит с 2026-11-23)*
+- [x] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня». *(вечерний ритуал 2026-12-02)*
 
 **Отложено, не отменено** (обновлено 2026-12-02):
 - `HELL-9` — 504 по `proxy_read_timeout` на медленном upstream — Triage, `Due date` 2026-12-03.
@@ -48,7 +48,7 @@ tags: [devops, kanban]
 > - Review Queue: 13 просроченных, самый старый 2026-11-23 — в лёгком слоте.
 > - `HELL-8` — Completed (02.12); `HELL-9`/`HELL-10` — Triage, `Due date` 03.12 / 04.12.
 
-Открыто: 3, закрыто: 2, MIN-строк: 1
+Открыто: 2, закрыто: 3, MIN-строк: 1
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -95,6 +95,7 @@ tags: [devops, kanban]
 - [x] План этапов + канбан (2026-11-07)
 - [x] `HELL-7` — TLS на стенде: self-signed с SAN, редирект 80→443, hostname mismatch (2026-12-01)
 - [x] `HELL-8` — 502/504: RST (`111`) и `timed out (110)` с таймингами; комментарий в Jira, статус Completed (2026-12-02)
+- [x] `HELL-8` замеры: 504 `2.021 s` (`upstream timed out (110)`), 502 `0.0167 s` (`connect() failed (111)` через закрытый порт `backend:8081`); стенд возвращён на `8080`, `/api/tanks` → 200
 
 ## Отчёты недели
 
@@ -124,6 +125,7 @@ tags: [devops, kanban]
 | 2026-11-29 | REST | ☐ | REST-день: учебной работы нет; опциональный свободный слот Poulton (гл. 9 «Multi-container apps with Compose») и `ai-compose/` без доказательств; день закрыт вечерним ритуалом, опциональные пункты остаются открытыми; вечерняя строка в Learning Log добавлена | свободный слот без подтверждения; MIN не ставится, переносов нет |
 | 2026-11-30 | consolidation | ☑   | `HELL-6` шаги 1–5: `Practice/nginx/compose.yaml`, `Practice/nginx/nginx/nginx.conf`, `Practice/nginx/app/backend/Dockerfile`, `Practice/nginx/src/index.html`; `docker compose config`/`nginx -t` OK; `curl -I localhost:8080/` → 200; `curl localhost:8080/api/tanks` → 200 JSON; Jira `HELL-6` → Completed (transition 9028); повторение 4 [[DevOps/Diagnostics/2026-11-06]] + `nginx 502/504`; [[DevOps/Weekly Review 2026-11-30|Weekly Review — 2026-11-30]] | `HELL-9` 504 по `proxy_read_timeout` не воспроизведён; `HELL-7`…`HELL-10` — Triage; фактчек-долги `Weekly Review` не закрыты здесь; `Fact Check Queue` пуста; `Review Queue` сдвигается по повторённым карточкам |
 | 2026-12-01 | FULL | ☑ | `HELL-7` TLS на стенде `Practice/nginx/`: self-signed `Di.crt` с SAN `DNS:localhost,DNS:DI,IP:127.0.0.1`, `openssl verify -CAfile … -verify_hostname localhost` → OK; `nginx.conf` — `listen 443 ssl` + `return 301 https://$host:8443$request_uri`, `compose.yaml` — `8443:443` + монтирование `./dimok_certs`; `nginx -t` OK; `curl --cacert` → 200 (localhost и 127.0.0.1), `s_client -verify_hostname localhost` → 0 (ok), mismatch `wrong.local` → 62; Jira `HELL-7` → Completed по журналу (transition 9028 API не подтверждён) | Go-слот `for.go` не сделан (не переносить); утренние слоты 05:20–08:30 не выполнены; лёгкий слот снят — 13 повторов просрочены; 504 `proxy_read_timeout` (`HELL-9`) не воспроизведён; runbook `nginx 502/504` удалён без переноса; `dimok.key` в `Practice/nginx/dimok_certs/` не в `.gitignore` — приватный ключ в области коммита |
+| 2026-12-02 | FULL | ☑ | `HELL-8` 502/504 на стенде `Practice/nginx/`: 504 `2.021 s` (`upstream timed out (110) while reading response header`, upstream `172.18.0.2:8080`), 502 `0.0167 s` (`connect() failed (111)`) через `server backend:8081 resolve` при живом бэке с закрытым портом; `113 No route to host` — при остановленном бэке (IP исчез); `error.log` в контейнере — симлинк на `/dev/stderr` (`docker compose logs client`); bind-mount одного файла + rename = старый inode, лечится `--force-recreate`; `/slow` в `main.go` и `proxy_read_timeout 2s` закоммичены (`6c072d1d`); `HELL-8` → Completed, комментарий с замерами | не сделаны Go `for.go` и лёгкий слот (HTTP-статусы висят с 2026-11-23); runbook `nginx 502/504` не пересоздан; fake-ip (`198.18.0.31`) при `resolve` и отсутствии ответа Docker DNS — причина не доказана |
 
 ## Связи
 
