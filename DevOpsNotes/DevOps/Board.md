@@ -22,33 +22,28 @@ tags: [devops, kanban]
 - REST-день → только свободный слот (20–30 мин) + строка в Learning Log; MIN не ставится, переносов нет.
 - В конце недели карточки из «Готово» исчезают (архив — Learning Log).
 
-## Сегодня — 2026-12-02 (Ср)
+## Сегодня — 2026-12-03 (Чт)
 
-> [!note] Добавлено агентом — 2026-12-02
-> План пересобран от 11:05, MIN закрыт 11:03–11:07 (≈4 мин), MAX — 11:31–11:33 (504 пойман). Go 12:35–12:55, повтор 13:05–13:35. FULL, этап 2 «Сеть», `HELL-8` (502/504, `Due date` 02.12). Стенд поднят, 200 по `--cacert`. Вечерний отчёт 01.12 закрыт. «Заморозка» не вскрывается.
+> [!note] Добавлено агентом — 2026-12-03
+> План пересобран от 10:00. `HELL-9` выполнен: read timeout и connect timeout — оба 504, разница в логе. Go-слот снят по решению пользователя (`for` в Go синтаксически близок к C, отдельного урока не даёт). Остались HTTP-статусы и `HELL-10` (нагрузка/keepalive). Дальше — переход к production-like стенду, а не к одиночному nginx с игрушечным беком. `HELL-8` — Completed (02.12), отчёт закрыт.
 
-- [x] **11:05–12:20 — MIN — devops:** `HELL-8` шаг 1 — 502. Сделано 11:03–11:07 (≈4 мин): `up -d`, `stop backend`, `curl -k` → 502. В логе — не RST, а `upstream prematurely closed connection` на `198.18.0.31:8080`: с `resolve` Docker DNS отдаёт неизвестное имя внешнему резолверу, тот — fake-ip. Чистый RST — в MAX через закрытый порт `backend:8081`.
-- [x] **11:25–12:25 — MAX — devops:** `HELL-8` шаг 2 — оба кода пойманы. 504: `curl --cacert … /api/slow` → `504 2.021 s`, лог `upstream timed out (110) while reading response header`, upstream `172.18.0.2:8080`. RST: `server backend:8081 resolve;` (backend жив, порт закрыт) → `502 0.0167 s`, лог `connect() failed (111: Connection refused)` на `172.18.0.2:8081`. Первая попытка дала `113 No route to host` — backend был остановлен, IP исчез; `111` возможен только при живом хосте с закрытым портом. `error.log` в контейнере — симлинк на `/dev/stderr`, смотреть `docker compose logs client`. Конфиг возвращён на `8080`, `--force-recreate client` → `/api/tanks` 200; `/api/slow` остаётся 504 при `proxy_read_timeout 2s`. Bind-mount одного файла + nvim (rename) = старый inode; лечится `--force-recreate`.
-- [ ] **12:35–12:55 — Go-слот — devops:** 20 мин: `for`/`if` в `DevOpsNotes/Practice/Go_lang/basic/for.go` (Tour of Go «Flow control»), `go run DevOpsNotes/Practice/Go_lang/basic/for.go` → ожидаемый вывод. *(не сделано 2026-12-02: файла нет, каталог без изменений с 2026-11-27; `/slow` в `main.go` — MAX-заготовка, не Tour)*
-- [ ] **13:05–13:35 — лёгкий слот — devops-tutor:** Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110. *(не сделано 2026-12-02: Review Queue не менялась, `HTTP-статусы` висит с 2026-11-23)*
-- [x] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня». *(вечерний ритуал 2026-12-02)*
+- [x] **09:45–10:15 — MIN — devops:** `HELL-9` — connect timeout. Сделано 09:42–09:50: `location /api/blackhole { proxy_connect_timeout 2s; proxy_pass http://10.255.255.1/; }`; `curl --cacert … /api/blackhole` → `504 2.018 s`, лог `upstream timed out (110) while connecting to upstream`; рядом `/api/slow` → `504 2.026 s`, `while reading response header`; `/api/tanks` → `200`. Оба кода 504, причина разная.
+- [x] **10:00–10:20 — MAX — devops:** `HELL-9` закрыт. Комментарий в Jira (`10004`): `while connecting` `2.018 s` vs `while reading` `2.026 s`; `location /api/blackhole` убран, `--force-recreate client`, `/api/tanks` → `200`. `HELL-9` → Completed (09:52).
+- [ ] **10:30–11:00 — лёгкий слот — devops-tutor:** *(перенос с 2026-12-02)* Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110.
+- [ ] **11:10–12:40 — MAX — devops:** `HELL-10` — нагрузка и keepalive. `ab -n 2000 -c 50` на `/api/tanks`, `docker stats --no-stream`, `ss -tan` на `client`/`backend` (ESTABLISHED/TIME_WAIT), `rt=`/`urt=` из access.log; затем `upstream { keepalive 16; }` + `proxy_http_version 1.1` + `proxy_set_header Connection ""`, reload, повтор того же прогона. Таблица до/после — в Jira, `HELL-10` → Completed.
+- [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
-**Отложено, не отменено** (обновлено 2026-12-02):
-- `HELL-9` — 504 по `proxy_read_timeout` на медленном upstream — Triage, `Due date` 2026-12-03.
-- `HELL-10` — нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT, keepalive — Triage, `Due date` 2026-12-04.
+**Отложено, не отменено** (обновлено 2026-12-03):
+- нет.
 
-> [!note] Контекст — 2026-12-02
-> - Утренние слоты 07:20–11:55 не выполнены: задачи пере-таймированы от 11:05, дублей нет.
-> - MIN закрыт за 4 мин; оценка 75 мин была завышена. Ориентир: воспроизведение и замер — 5–15 мин, новый код + пересборка + деплой — 45–60 мин, развёртывание нового стенда — 1,5–3 ч.
-> - MAX: оба кода пойманы — 504 `2.021 s` (`timed out (110)`), 502 `0.0167 s` (`connect() failed (111)`). `HELL-8` → Completed, комментарий с замерами добавлен (12:31).
-> - Bind-mount одного файла + nvim (rename) = контейнер видит старый inode. Лечится `--force-recreate`; надёжнее монтировать каталог `./nginx:/etc/nginx/conf.d:ro`.
-> - `error.log` в контейнере — симлинк на `/dev/stderr`: смотреть `docker compose logs client`, не файл.
-> - `113 No route to host` ≠ `111 Connection refused`: 113 — хоста/IP нет (контейнер остановлен), 111 — хост жив, порт закрыт.
-> - `HELL-7` — Completed (01.12), в «Готово»; отчёт за 01.12 закрыт.
+> [!note] Контекст — 2026-12-03
+> - `HELL-9` закрыт: read timeout (2.026 s, `while reading`) и connect timeout (2.018 s, `while connecting`); конфиг очищен, `/api/tanks` 200.
+> - `HELL-10` — единственный оставшийся тикет недели, `Due date` 03.12; после него nginx-серия закрыта.
+> - Направление дальше: production-like стенд — LBR (nginx/HAProxy) + пул бекендов + health checks + Prometheus/Grafana/Loki + k6 + chaos (stop backend, latency, DNS). Текущий стенд — учебный минимум, не «сложная система».
+> - `HELL-8` — Completed (02.12); `HELL-9` — Completed (03.12); `HELL-10` — Triage, `Due date` 03.12.
 > - Review Queue: 13 просроченных, самый старый 2026-11-23 — в лёгком слоте.
-> - `HELL-8` — Completed (02.12); `HELL-9`/`HELL-10` — Triage, `Due date` 03.12 / 04.12.
 
-Открыто: 2, закрыто: 3, MIN-строк: 1
+Открыто: 2, закрыто: 2, MIN-строк: 1
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -95,6 +90,7 @@ tags: [devops, kanban]
 - [x] План этапов + канбан (2026-11-07)
 - [x] `HELL-7` — TLS на стенде: self-signed с SAN, редирект 80→443, hostname mismatch (2026-12-01)
 - [x] `HELL-8` — 502/504: RST (`111`) и `timed out (110)` с таймингами; комментарий в Jira, статус Completed (2026-12-02)
+- [x] `HELL-9` — 504: `while connecting` vs `while reading`, оба ≈2 s; комментарий в Jira, Completed (2026-12-03)
 - [x] `HELL-8` замеры: 504 `2.021 s` (`upstream timed out (110)`), 502 `0.0167 s` (`connect() failed (111)` через закрытый порт `backend:8081`); стенд возвращён на `8080`, `/api/tanks` → 200
 
 ## Отчёты недели
