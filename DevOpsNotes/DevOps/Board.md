@@ -25,12 +25,12 @@ tags: [devops, kanban]
 ## Сегодня — 2026-12-03 (Чт)
 
 > [!note] Добавлено агентом — 2026-12-03
-> План пересобран от 10:00. `HELL-9` выполнен: read timeout и connect timeout — оба 504, разница в логе. Go-слот снят по решению пользователя (`for` в Go синтаксически близок к C, отдельного урока не даёт). Остались HTTP-статусы и `HELL-10` (нагрузка/keepalive). Дальше — переход к production-like стенду, а не к одиночному nginx с игрушечным беком. `HELL-8` — Completed (02.12), отчёт закрыт.
+> План пересобран от 10:00. `HELL-9` и `HELL-10` закрыты: 504-таймауты и keepalive. Go-слот снят по решению пользователя (`for` в Go синтаксически близок к C, отдельного урока не даёт). Остался повтор HTTP-статусов. Дальше — переход к production-like стенду, а не к одиночному nginx с игрушечным беком. `HELL-8` — Completed (02.12), отчёт закрыт.
 
 - [x] **09:45–10:15 — MIN — devops:** `HELL-9` — connect timeout. Сделано 09:42–09:50: `location /api/blackhole { proxy_connect_timeout 2s; proxy_pass http://10.255.255.1/; }`; `curl --cacert … /api/blackhole` → `504 2.018 s`, лог `upstream timed out (110) while connecting to upstream`; рядом `/api/slow` → `504 2.026 s`, `while reading response header`; `/api/tanks` → `200`. Оба кода 504, причина разная.
 - [x] **10:00–10:20 — MAX — devops:** `HELL-9` закрыт. Комментарий в Jira (`10004`): `while connecting` `2.018 s` vs `while reading` `2.026 s`; `location /api/blackhole` убран, `--force-recreate client`, `/api/tanks` → `200`. `HELL-9` → Completed (09:52).
 - [ ] **10:30–11:00 — лёгкий слот — devops-tutor:** *(перенос с 2026-12-02)* Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110.
-- [ ] **11:10–12:40 — MAX — devops:** `HELL-10` — нагрузка и keepalive. `ab -n 2000 -c 50` на `/api/tanks`, `docker stats --no-stream`, `ss -tan` на `client`/`backend` (ESTABLISHED/TIME_WAIT), `rt=`/`urt=` из access.log; затем `upstream { keepalive 16; }` + `proxy_http_version 1.1` + `proxy_set_header Connection ""`, reload, повтор того же прогона. Таблица до/после — в Jira, `HELL-10` → Completed.
+- [x] **11:10–12:40 — MAX — devops:** `HELL-10` закрыт. `ab -n 500 -c 50 -k` на `/api/tanks`: `keepalive 0` → RPS 2885, `TIME-WAIT` 501 на client, `ESTAB` 1; default `keepalive 32` → RPS 2683, `TIME-WAIT` 0, `ESTAB` 38, `urt` 0.012–0.013 s. `TIME_WAIT` — на client (nginx инициирует закрытие), на backend пассивное закрытие. Проверка — `netshoot` в netns client. Комментарий в Jira (`10005`), `HELL-10` → Completed (12:01).
 - [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
 **Отложено, не отменено** (обновлено 2026-12-03):
@@ -38,12 +38,13 @@ tags: [devops, kanban]
 
 > [!note] Контекст — 2026-12-03
 > - `HELL-9` закрыт: read timeout (2.026 s, `while reading`) и connect timeout (2.018 s, `while connecting`); конфиг очищен, `/api/tanks` 200.
-> - `HELL-10` — единственный оставшийся тикет недели, `Due date` 03.12; после него nginx-серия закрыта.
+> - `HELL-10`: nginx 1.30.7 — keepalive к upstream включён по умолчанию (`keepalive 32 local`), `proxy_http_version` 1.1 по умолчанию, `Connection` очищается; `proxy_http_version`/`Connection ""` нужны только до 1.29.7. Эксперимент — `keepalive 0` vs дефолт.
+> - `HELL-10` — Completed (03.12); nginx-серия `HELL-6`…`HELL-10` закрыта.
 > - Направление дальше: production-like стенд — LBR (nginx/HAProxy) + пул бекендов + health checks + Prometheus/Grafana/Loki + k6 + chaos (stop backend, latency, DNS). Текущий стенд — учебный минимум, не «сложная система».
-> - `HELL-8` — Completed (02.12); `HELL-9` — Completed (03.12); `HELL-10` — Triage, `Due date` 03.12.
+> - `HELL-8` — Completed (02.12); `HELL-9` — Completed (03.12); `HELL-10` — Completed (03.12).
 > - Review Queue: 13 просроченных, самый старый 2026-11-23 — в лёгком слоте.
 
-Открыто: 2, закрыто: 2, MIN-строк: 1
+Открыто: 2, закрыто: 3, MIN-строк: 1
 
 ## Заморозка (вскрытие пакетом 2026-11-23)
 
@@ -91,6 +92,7 @@ tags: [devops, kanban]
 - [x] `HELL-7` — TLS на стенде: self-signed с SAN, редирект 80→443, hostname mismatch (2026-12-01)
 - [x] `HELL-8` — 502/504: RST (`111`) и `timed out (110)` с таймингами; комментарий в Jira, статус Completed (2026-12-02)
 - [x] `HELL-9` — 504: `while connecting` vs `while reading`, оба ≈2 s; комментарий в Jira, Completed (2026-12-03)
+- [x] `HELL-10` — нагрузка/keepalive: `keepalive 0` → 501 `TIME_WAIT`, default 32 → 0 `TIME_WAIT` / 38 `ESTAB`; Completed (2026-12-03)
 - [x] `HELL-8` замеры: 504 `2.021 s` (`upstream timed out (110)`), 502 `0.0167 s` (`connect() failed (111)` через закрытый порт `backend:8081`); стенд возвращён на `8080`, `/api/tanks` → 200
 
 ## Отчёты недели

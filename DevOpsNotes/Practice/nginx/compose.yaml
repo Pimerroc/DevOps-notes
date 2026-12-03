@@ -11,3 +11,9 @@ services:
         depends_on: [backend]
     backend:
         build: ./app/backend
+    # debug:
+    #     image: nicolaka/netshoot
+    #     network_mode: service:client
+    #     profiles:
+    #         - debug
+    #     command: sleep infinity

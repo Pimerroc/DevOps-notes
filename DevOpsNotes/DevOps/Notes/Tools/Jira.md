@@ -118,7 +118,7 @@ tags: [devops, jira, jsm]
 | `HELL-7`  | Request a change | Completed           | self-signed TLS, `openssl verify`/`s_client`, hostname mismatch; DoD — `curl --cacert` → 200 на 8443 |
 | `HELL-8`  | Request a change | Completed           | 502 (RST, `111`) и 504 (`timed out (110)`) с таймингами; комментарий в Jira — 2026-12-02                       |
 | `HELL-9`  | Request a change | Completed           | 504: `while connecting` (2.018 s) vs `while reading` (2.026 s); комментарий в Jira — 2026-12-03                        |
-| `HELL-10` | Request a change | Triage              | ПЛАН: нагрузка, `rt`/`urt`, ESTABLISHED/TIME_WAIT до и после keepalive; DoD — сравнение до/после           |
+| `HELL-10` | Request a change | Completed           | keepalive: `keepalive 0` → 501 `TIME_WAIT`; default 32 → 0 `TIME_WAIT` / 38 `ESTAB`; комментарий в Jira — 2026-12-03 |
 
 **Удаление тикетов через MCP недоступно.** В каталоге 26 инструментов Atlassian MCP и в полном реестре операций нет `delete` / `trash` / `archive` для Jira work item — чистка только через UI проекта. Так и было сделано: `HELL-2`…`HELL-5` удалены вручную.
 
