@@ -25,7 +25,10 @@
 - Миграция в company-managed отложена: team-managed хватает; процедура bulk move — в [[DevOps/Notes/Tools/Jira]]
 - `HELL-6` — **Completed** 2026-11-30 (transition 9028): `Practice/nginx/` end-to-end, `nginx -t` OK, `/` → 200, `/api/tanks` → 200 JSON; подробности — [[DevOps/Weekly Review 2026-11-30]]
 - `HELL-7` — **Completed** 2026-12-01: TLS на `Practice/nginx/` (self-signed + 301→8443); transition 9028 API не подтверждён; детали — Board/Learning Log
-- `HELL-8` — **Completed** 2026-12-02: 502 (`RST`/`111`, 0.0167 s) и 504 (`timed out`, 2.021 s) на `Practice/nginx/`, комментарий с замерами; остаются `HELL-9` (Due 03.12) и `HELL-10` (Due 04.12)
+- `HELL-8` — **Completed** 2026-12-02: 502 (`RST`/`111`, 0.0167 s) и 504 (`timed out`, 2.021 s) на `Practice/nginx/`, комментарий с замерами
+- `HELL-9` — **Completed** 2026-12-03: 504 `while connecting` (`2.018 s`, `10.255.255.1`) vs `while reading response header` (`2.026 s`, `/api/slow`); конфиг очищен, `/api/tanks` 200
+- `HELL-10` — **Completed** 2026-12-03: `ab -n 500 -c 50 -k` `/api/tanks` — `keepalive 0` → 501 `TIME_WAIT` на client, `ESTAB` 1, RPS 2885; default `keepalive 32` → 0 `TIME_WAIT`, 38 `ESTAB`, RPS 2683; проверка в netns client (`netshoot`)
+- `HELL-11` — заведён 2026-12-03 (`Due date` 2026-12-04): nginx как LBR, 2–3 бэка, пассивные health checks (`max_fails`/`fail_timeout`), `proxy_next_upstream`, keepalive, таймауты; DoD — 0 5xx при остановке одного бэка
 
 ## Заметки-правила
 
