@@ -29,7 +29,7 @@ tags: [devops, kanban]
 
 - [x] **09:45–10:15 — MIN — devops:** `HELL-9` — connect timeout. Сделано 09:42–09:50: `location /api/blackhole { proxy_connect_timeout 2s; proxy_pass http://10.255.255.1/; }`; `curl --cacert … /api/blackhole` → `504 2.018 s`, лог `upstream timed out (110) while connecting to upstream`; рядом `/api/slow` → `504 2.026 s`, `while reading response header`; `/api/tanks` → `200`. Оба кода 504, причина разная.
 - [x] **10:00–10:20 — MAX — devops:** `HELL-9` закрыт. Комментарий в Jira (`10004`): `while connecting` `2.018 s` vs `while reading` `2.026 s`; `location /api/blackhole` убран, `--force-recreate client`, `/api/tanks` → `200`. `HELL-9` → Completed (09:52).
-- [ ] **10:30–11:00 — лёгкий слот — devops-tutor:** *(перенос с 2026-12-02)* Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов по памяти, затем сверка с RFC 9110.
+- [x] **10:30–11:00 — лёгкий слот — devops-tutor:** *(перенос с 2026-12-02)* Review Queue, самый старый (`review_at` 2026-11-23): HTTP-статусы 504/502/503/301/308 — 5 вопросов, сверка с RFC 9110. Результат: 502/503/504 разобраны верно (RST → 502 мгновенно; DROP → 504 `while connecting`; read_timeout — пауза между чтениями, а не весь ответ; 503 от приложения виден по пустому error.log и `Retry-After`). Провал — 301/308: POST→GET, потеря тела, heuristically cacheable, замена на 308. `review_at` → 2026-12-06.
 - [x] **11:10–12:40 — MAX — devops:** `HELL-10` закрыт. `ab -n 500 -c 50 -k` на `/api/tanks`: `keepalive 0` → RPS 2885, `TIME-WAIT` 501 на client, `ESTAB` 1; default `keepalive 32` → RPS 2683, `TIME-WAIT` 0, `ESTAB` 38, `urt` 0.012–0.013 s. `TIME_WAIT` — на client (nginx инициирует закрытие), на backend пассивное закрытие. Проверка — `netshoot` в netns client. Комментарий в Jira (`10005`), `HELL-10` → Completed (12:01).
 - [ ] **21:00 — закрытие — devops:** строка в [[DevOps/Learning Log|Learning Log]] + галочки в «Сегодня».
 
@@ -42,6 +42,7 @@ tags: [devops, kanban]
 > - `HELL-10` — Completed (03.12); nginx-серия `HELL-6`…`HELL-10` закрыта.
 > - Направление дальше: production-like стенд — LBR (nginx/HAProxy) + пул бекендов + health checks + Prometheus/Grafana/Loki + k6 + chaos (stop backend, latency, DNS). Текущий стенд — учебный минимум, не «сложная система».
 > - `HELL-8` — Completed (02.12); `HELL-9` — Completed (03.12); `HELL-10` — Completed (03.12).
+> - `HELL-11` заведён (12:09, `Due date` 2026-12-04): nginx как LBR — пул 2–3 бекендов, пассивные health checks (`max_fails`/`fail_timeout`), `proxy_next_upstream`, keepalive, таймауты. DoD — 0 5xx при остановке одного бекенда. Observability — вне scope, этап 7.
 > - Review Queue: 13 просроченных, самый старый 2026-11-23 — в лёгком слоте.
 
 Открыто: 2, закрыто: 3, MIN-строк: 1

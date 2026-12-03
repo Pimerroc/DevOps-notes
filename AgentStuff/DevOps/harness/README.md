@@ -31,7 +31,7 @@ AgentStuff/DevOps/harness/
 ├── config.env                # единый источник путей и allowlist (SYNC: AGENTS.md)
 ├── brief.sh                  # читает vault → markdown-брифинг (stdout)
 ├── run.sh                    # init | morning | evening | smoke | open | id | log
-├── commit.sh                 # «итоги дня»: stage разрешённых путей + коммит
+├── commit.sh                 # коммит: stage разрешённых путей + subject/body
 ├── doctor.sh                 # сенсор дрифта: пути, units, allowlist, старые ссылки
 ├── vault-lint.sh             # линтер заметок: wikilinks, frontmatter, [!check]
 ├── telegram_bot.py           # Telegram: send | morning | serve | set-commands (read-only сводки, HTML)
@@ -102,9 +102,10 @@ opencode run -s "$(./run.sh id)" "вопрос"     # добавить одно 
 - Утренний прогон **не коммитит** — только правит план.
 - Вечерний прогон заканчивается вызовом `commit.sh`:
   - стейджит только `DevOpsNotes/DevOps/**`, `DevOpsNotes/DevOps.md`, `DevOpsNotes/Practice/**`, `DevOpsNotes/Practice Theory/**`, `AgentStuff/**`, `Templates/**`;
-  - сообщение ровно одно: `docs(devops): daily summary — YYYY-MM-DD`;
+  - subject: `docs(devops): <тема> — YYYY-MM-DD`, по умолчанию тема `daily summary`;
+  - тело: 1–5 маркеров о работе — `-b "пункт"` (можно несколько) или `-F <файл>`; результаты `vault-lint`/`doctor` в коммит не пишутся;
   - если в индексе оказались файлы вне разрешённых путей — падает и ничего не коммитит.
-- Ручной прогон: `./commit.sh --dry-run` → посмотреть, `./commit.sh` → закоммитить.
+- Ручной прогон: `./commit.sh --dry-run -t "тема" -b "пункт"` → посмотреть, `./commit.sh -t "тема" -b "пункт"` → закоммитить.
 
 ## Сенсоры
 

@@ -21,7 +21,7 @@ tags: [devops, review]
 | [[DevOps/Diagnostics/2026-11-06]] | Kubernetes: Service, Secret, RBAC | 2026-12-01 | 2 | pending |
 | [[DevOps/Diagnostics/2026-11-06]] | Security: least privilege, secrets at rest | 2026-12-01 | 1 | pending |
 | [[Networks/Таненбаум/Глава 7\|Глава 7]] | Прикладной уровень: DNS, HTTP, email, CDN | 2026-12-08 | 2 | pending |
-| HTTP-статусы | 504 vs 502 vs 503 vs 301/308 — пробел диагностики | 2026-11-23 | 2 | pending |
+| HTTP-статусы | 504 vs 502 vs 503 vs 301/308 — пробел диагностики; квиз 2026-12-03: 502/503/504 уверенно, провал на 301/308 (метод, кэш) | 2026-12-06 | 3 | pending |
 | `nginx 502/504` | 502 = `connect() failed (111)` мгновенно (хост жив, порт закрыт), 504 = `upstream timed out (110)` по `proxy_read_timeout` на живом upstream; замеры на стенде 2026-12-02: 502 `0.0167 s`, 504 `2.021 s` (старый стенд: 0.001 s / 2.003 s); `113 No route to host` = хоста/IP нет; логи образа — симлинки на stdout/stderr | 2026-12-09 | 3 | pending |
 | `resolver`/`resolve` в nginx | fake-ip: если Docker DNS не отвечает за имя, `resolve` уходит внешнему резолверу и получает `198.18.0.31`; лог при этом `upstream prematurely closed connection`, а не RST | 2026-12-03 | 1 | pending |
 | [[AgentStuff/DevOps/harness/README\|harness]] | systemd timers → opencode run: одна сессия, `--auto`, Persistent | 2026-11-23 | 3 | pending |
